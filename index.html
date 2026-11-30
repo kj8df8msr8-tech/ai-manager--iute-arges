@@ -62,6 +62,42 @@ main{padding:15px}
 <div class="demo">PROTOTIP — valori demonstrative, nu reprezintă date reale ale unității.</div>
 
 <div id="dashboard" class="page active">
+  <div class="section">
+<h2>Raport zilnic — Introducere date</h2>
+<div class="panel">
+<p>Completează datele zilei pentru analiza managerială.</p>
+
+<form id="dailyReportForm">
+<label>Data raportului</label>
+<input type="date" id="reportDate" required>
+
+<label>Vânzări nete (lei)</label>
+<input type="number" id="netSales" min="0" step="0.01" required>
+
+<label>Număr bonuri</label>
+<input type="number" id="orders" min="0" step="1" required>
+
+<label>Cost materii prime (lei)</label>
+<input type="number" id="foodCost" min="0" step="0.01" required>
+
+<label>Cost personal (lei)</label>
+<input type="number" id="laborCost" min="0" step="0.01" required>
+
+<label>Alte cheltuieli operaționale (lei)</label>
+<input type="number" id="expenses" min="0" step="0.01" required>
+
+<label>Pierderi (lei)</label>
+<input type="number" id="waste" min="0" step="0.01" required>
+
+<label>Observații</label>
+<textarea id="observations" rows="3"></textarea>
+
+<button type="submit" class="action">Generează raportul</button>
+</form>
+
+<div id="reportResult" class="panel"></div>
+</div>
+</div>
 <h2>Performance Cockpit</h2>
 <div class="cards">
 <div class="card"><h3>Net Sales</h3><div class="value">—</div><div class="sub">Așteptăm datele unității</div></div>
@@ -193,6 +229,79 @@ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
+}
+  // RAPORT ZILNIC - RestoPilot AI
+
+const dailyForm = document.getElementById('dailyReportForm');
+
+if (dailyForm) {
+  const dateField = document.getElementById('reportDate');
+  dateField.value = new Date().toISOString().slice(0, 10);
+
+  dailyForm.addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const date = dateField.value;
+    const sales = Number(document.getElementById('netSales').value);
+    const orders = Number(document.getElementById('orders').value);
+    const food = Number(document.getElementById('foodCost').value);
+    const labor = Number(document.getElementById('laborCost').value);
+    const expenses = Number(document.getElementById('expenses').value);
+    const waste = Number(document.getElementById('waste').value);
+    const observations = document.getElementById('observations').value;
+
+    const foodPercent = sales > 0 ? food / sales * 100 : 0;
+    const laborPercent = sales > 0 ? labor / sales * 100 : 0;
+    const primeCost = foodPercent + laborPercent;
+    const averageCheck = orders > 0 ? sales / orders : 0;
+    const operatingResult = sales - food - labor - expenses;
+
+    const money = value => value.toLocaleString('ro-RO', {
+      style: 'currency',
+      currency: 'RON'
+    });
+
+    const report = {
+      date, sales, orders, food, labor,
+      expenses, waste, observations,
+      foodPercent, laborPercent,
+      primeCost, averageCheck, operatingResult
+    };
+
+    const reports = JSON.parse(
+      localStorage.getItem('restopilot_reports') || '[]'
+    );
+
+    const existing = reports.findIndex(r => r.date === date);
+
+    if (existing >= 0) {
+      reports[existing] = report;
+    } else {
+      reports.push(report);
+    }
+
+    localStorage.setItem(
+      'restopilot_reports',
+      JSON.stringify(reports)
+    );
+
+    document.getElementById('reportResult').innerHTML = `
+      <h3>Raport managerial — ${date}</h3>
+      <p>Vânzări nete: <b>${money(sales)}</b></p>
+      <p>Număr bonuri: <b>${orders}</b></p>
+      <p>Bon mediu: <b>${money(averageCheck)}</b></p>
+      <p>Food Cost: <b>${foodPercent.toFixed(2)}%</b></p>
+      <p>Labor Cost: <b>${laborPercent.toFixed(2)}%</b></p>
+      <p>Prime Cost: <b>${primeCost.toFixed(2)}%</b></p>
+      <p>Rezultat operațional estimativ:
+      <b>${money(operatingResult)}</b></p>
+      <p>Pierderi raportate: <b>${money(waste)}</b></p>
+      <p>Observații: ${observations.replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])
+      )}</p>
+      <p><b>Raport salvat în acest browser.</b></p>
+    `;
+  });
 }
 </script>
 </body>
