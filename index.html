@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IUTE AI Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f5f7;color:#20242b}
+header{background:#17191d;color:white;padding:22px 28px}
+header h1{margin:0;font-size:26px}
+header p{margin:7px 0 0;color:#c5c7cb}
+.container{display:flex;min-height:100vh}
+nav{width:230px;background:#22252a;padding:20px 12px;color:white}
+nav button{display:block;width:100%;padding:13px;margin:5px 0;background:transparent;color:#ddd;border:0;text-align:left;border-radius:8px;cursor:pointer;font-size:15px}
+nav button:hover,nav button.active{background:#e32620;color:white}
+main{flex:1;padding:25px;min-width:0}
+.demo{background:#fff3cd;color:#755600;padding:12px;border-radius:8px;margin-bottom:20px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #00000008}
+.card h3{margin:0;color:#777;font-size:14px;font-weight:normal}
+.value{font-size:26px;font-weight:bold;margin:12px 0}
+.sub{font-size:13px;color:#777}
+.section{margin-top:22px}
+.section h2{font-size:20px}
+.panel{background:white;border-radius:12px;padding:20px;margin-top:12px}
+.alert{padding:12px;margin:8px 0;border-radius:8px;background:#f4f5f7}
+.red{border-left:4px solid #e32620}
+.green{border-left:4px solid #27965b}
+button.action{background:#e32620;color:white;padding:10px 15px;border:0;border-radius:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:12px;border-bottom:1px solid #eee}
+.page{display:none}
+.page.active{display:block}
+@media(max-width:700px){
+.container{display:block}
+nav{width:100%;display:flex;overflow-x:auto;padding:8px}
+nav button{min-width:135px;margin:3px}
+main{padding:15px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>IUTE AI Manager</h1>
+<p>Operations & Performance Manager | Iute Argeș</p>
+</header>
+<div class="container">
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('financial',this)">P&amp;L</button>
+<button onclick="showPage('food',this)">Food Cost</button>
+<button onclick="showPage('labor',this)">Labor Cost</button>
+<button onclick="showPage('sales',this)">Sales & Analytics</button>
+<button onclick="showPage('inventory',this)">Inventory</button>
+<button onclick="showPage('waste',this)">Waste</button>
+<button onclick="showPage('operations',this)">Daily Operations</button>
+<button onclick="showPage('ai',this)">AI Manager</button>
+</nav>
+
+<main>
+<div class="demo">PROTOTIP — valori demonstrative, nu reprezintă date reale ale unității.</div>
+
+<div id="dashboard" class="page active">
+<h2>Performance Cockpit</h2>
+<div class="cards">
+<div class="card"><h3>Net Sales</h3><div class="value">—</div><div class="sub">Așteptăm datele unității</div></div>
+<div class="card"><h3>Food Cost</h3><div class="value">—</div><div class="sub">Cost materii prime</div></div>
+<div class="card"><h3>Labor Cost</h3><div class="value">—</div><div class="sub">Cost personal</div></div>
+<div class="card"><h3>Prime Cost</h3><div class="value">—</div><div class="sub">Food + Labor</div></div>
+<div class="card"><h3>Average Check</h3><div class="value">—</div><div class="sub">Bon mediu</div></div>
+<div class="card"><h3>Operating Profit</h3><div class="value">—</div><div class="sub">Profit operațional</div></div>
+</div>
+<div class="section"><h2>Priorități manageriale</h2>
+<div class="panel">
+<div class="alert red"><b>1.</b> Configurarea bugetului și a targeturilor.</div>
+<div class="alert"><b>2.</b> Definirea rețetelor și a costurilor standard.</div>
+<div class="alert"><b>3.</b> Planificarea personalului și a programului.</div>
+<div class="alert green"><b>4.</b> Pregătirea checklist-urilor de deschidere.</div>
+</div></div>
+</div>
+
+<div id="financial" class="page">
+<h2>Financial Controller — P&amp;L</h2>
+<div class="panel">
+<p>Analiză financiară zilnică, săptămânală și lunară.</p>
+<table><tr><th>Indicator</th><th>Valoare</th></tr>
+<tr><td>Net Sales</td><td>—</td></tr>
+<tr><td>Cost of Goods Sold</td><td>—</td></tr>
+<tr><td>Gross Profit</td><td>—</td></tr>
+<tr><td>Labor Cost</td><td>—</td></tr>
+<tr><td>Operating Expenses</td><td>—</td></tr>
+<tr><td>Operating Profit</td><td>—</td></tr></table>
+</div>
+</div>
+
+<div id="food" class="page">
+<h2>Food Cost Controller</h2>
+<div class="panel">
+<p>Controlul costului ingredientelor, rețetelor, stocurilor și pierderilor.</p>
+<table><tr><th>Indicator</th><th>Valoare</th></tr>
+<tr><td>Theoretical Food Cost</td><td>—</td></tr>
+<tr><td>Actual Food Cost</td><td>—</td></tr>
+<tr><td>Food Cost Variance</td><td>—</td></tr>
+<tr><td>Waste</td><td>—</td></tr></table>
+<p>Modul pregătit pentru introducerea rețetelor și a prețurilor ingredientelor.</p>
+</div>
+</div>
+
+<div id="labor" class="page">
+<h2>Labor Cost Controller</h2>
+<div class="panel">
+<table><tr><th>Indicator</th><th>Valoare</th></tr>
+<tr><td>Total Hours</td><td>—</td></tr>
+<tr><td>Labor Cost</td><td>—</td></tr>
+<tr><td>Labor %</td><td>—</td></tr>
+<tr><td>Sales per Labor Hour</td><td>—</td></tr>
+<tr><td>Overtime</td><td>—</td></tr></table>
+</div>
+</div>
+
+<div id="sales" class="page">
+<h2>Sales & Analytics</h2>
+<div class="panel">
+<table><tr><th>Indicator</th><th>Valoare</th></tr>
+<tr><td>Sales vs Budget</td><td>—</td></tr>
+<tr><td>Number of Orders</td><td>—</td></tr>
+<tr><td>Average Check</td><td>—</td></tr>
+<tr><td>Product Mix</td><td>—</td></tr>
+<tr><td>Hourly Sales</td><td>—</td></tr></table>
+</div>
+</div>
+
+<div id="inventory" class="page">
+<h2>Inventory & Purchasing</h2>
+<div class="panel">
+<p>Inventar, furnizori, achiziții și alertă pentru stocuri critice.</p>
+<table><tr><th>Funcție</th><th>Status</th></tr>
+<tr><td>Stock Count</td><td>În pregătire</td></tr>
+<tr><td>Supplier Management</td><td>În pregătire</td></tr>
+<tr><td>Purchase Suggestions</td><td>În pregătire</td></tr>
+<tr><td>Critical Stock Alerts</td><td>În pregătire</td></tr></table>
+</div>
+</div>
+
+<div id="waste" class="page">
+<h2>Waste Management</h2>
+<div class="panel">
+<p>Monitorizarea pierderilor, produselor expirate, erorilor și risipei.</p>
+<table><tr><th>Tip</th><th>Valoare</th></tr>
+<tr><td>Expired Products</td><td>—</td></tr>
+<tr><td>Preparation Errors</td><td>—</td></tr>
+<tr><td>Customer Returns</td><td>—</td></tr>
+<tr><td>Total Waste</td><td>—</td></tr></table>
+</div>
+</div>
+
+<div id="operations" class="page">
+<h2>Daily Operations</h2>
+<div class="panel">
+<p>Checklist operațional — pregătire pentru deschidere.</p>
+<div class="alert">☐ Verificare echipamente</div>
+<div class="alert">☐ Verificare igienă</div>
+<div class="alert">☐ Verificare temperaturi</div>
+<div class="alert">☐ Verificare stocuri</div>
+<div class="alert">☐ Pregătire echipă</div>
+<div class="alert">☐ Verificare proceduri</div>
+</div>
+</div>
+
+<div id="ai" class="page">
+<h2>AI Manager</h2>
+<div class="panel">
+<p><b>Centru de analiză și decizie managerială.</b></p>
+<div class="alert">Analiza datelor va fi activată pe măsură ce introducem informațiile unității.</div>
+<p>Funcții planificate:</p>
+<ul>
+<li>Identificarea abaterilor</li>
+<li>Prioritizarea acțiunilor</li>
+<li>Recomandări de reducere a costurilor</li>
+<li>Analiză de performanță</li>
+<li>Raport zilnic și săptămânal</li>
+<li>Prognoză și planificare</li>
+</ul>
+</div>
+</div>
+
+</main>
+</div>
+<script>
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+</script>
+</body>
+</html>
