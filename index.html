@@ -97,6 +97,25 @@ main{padding:15px}
 
 <div id="reportResult" class="panel"></div>
   <div class="panel">
+    <div class="panel">
+  <h3>Comparație între zile</h3>
+
+  <label>Prima zi</label>
+  <select id="compareDate1">
+    <option value="">Alege data</option>
+  </select>
+
+  <label>A doua zi</label>
+  <select id="compareDate2">
+    <option value="">Alege data</option>
+  </select>
+
+  <button type="button" class="action" onclick="compareReports()">
+    Compară rapoartele
+  </button>
+
+  <div id="comparisonResult"></div>
+</div>
   <h3>Istoric rapoarte zilnice</h3>
   <div id="reportHistory">
     <p>Nu există încă rapoarte salvate.</p>
@@ -340,6 +359,71 @@ function showReportHistory() {
 }
 
 showReportHistory();
+  // COMPARATIE INTRE DOUA ZILE
+
+function loadCompareDates() {
+  const reports = JSON.parse(
+    localStorage.getItem('restopilot_reports') || '[]'
+  );
+
+  const first = document.getElementById('compareDate1');
+  const second = document.getElementById('compareDate2');
+
+  if (!first || !second) return;
+
+  const options = reports
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(r => `<option value="${r.date}">${r.date}</option>`)
+    .join('');
+
+  first.innerHTML = '<option value="">Alege data</option>' + options;
+  second.innerHTML = '<option value="">Alege data</option>' + options;
+}
+
+function compareReports() {
+  const reports = JSON.parse(
+    localStorage.getItem('restopilot_reports') || '[]'
+  );
+
+  const date1 = document.getElementById('compareDate1').value;
+  const date2 = document.getElementById('compareDate2').value;
+  const result = document.getElementById('comparisonResult');
+
+  const a = reports.find(r => r.date === date1);
+  const b = reports.find(r => r.date === date2);
+
+  if (!a || !b) {
+    result.innerHTML = '<p>Alege două zile pentru comparație.</p>';
+    return;
+  }
+
+  if (date1 === date2) {
+    result.innerHTML = '<p>Alege două zile diferite.</p>';
+    return;
+  }
+
+  const difference = (newValue, oldValue) => {
+    const value = newValue - oldValue;
+    return (value > 0 ? '+' : '') + value.toFixed(2);
+  };
+
+  const averageA = a.orders > 0 ? a.sales / a.orders : 0;
+  const averageB = b.orders > 0 ? b.sales / b.orders : 0;
+
+  result.innerHTML = `
+    <h4>Rezultatul comparației</h4>
+    <p>Vânzări: ${difference(b.sales, a.sales)} lei</p>
+    <p>Bonuri: ${difference(b.orders, a.orders)}</p>
+    <p>Bon mediu: ${difference(averageB, averageA)} lei</p>
+    <p>Food Cost: ${difference(b.foodPercent, a.foodPercent)} puncte procentuale</p>
+    <p>Labor Cost: ${difference(b.laborPercent, a.laborPercent)} puncte procentuale</p>
+    <p>Rezultat operațional: ${difference(b.operatingResult, a.operatingResult)} lei</p>
+    <p>Comparație: ${date1} față de ${date2}</p>
+  `;
+}
+
+loadCompareDates();
 </script>
 </body>
 </html>
