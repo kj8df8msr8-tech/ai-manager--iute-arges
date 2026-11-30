@@ -310,6 +310,7 @@ if (dailyForm) {
       JSON.stringify(reports)
     );
 showReportHistory();
+    loadCompareDates();
     document.getElementById('reportResult').innerHTML = `
       <h3>Raport managerial — ${date}</h3>
       <p>Vânzări nete: <b>${money(sales)}</b></p>
