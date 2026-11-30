@@ -115,6 +115,12 @@ main{padding:15px}
   </button>
 
   <div id="comparisonResult"></div>
+     <div class="panel">
+  <h3>Alerte manageriale</h3>
+  <div id="managerAlerts">
+    Alertele vor apărea după compararea rapoartelor.
+  </div>
+</div> 
 </div>
   <h3>Istoric rapoarte zilnice</h3>
   <div id="reportHistory">
@@ -422,6 +428,32 @@ function compareReports() {
     <p>Rezultat operațional: ${difference(b.operatingResult, a.operatingResult)} lei</p>
     <p>Comparație: ${date1} față de ${date2}</p>
   `;
+    // ANALIZA AUTOMATA A ALERTELOR
+
+  const alerts = [];
+
+  if (b.sales < a.sales) {
+    alerts.push('Atenție: vânzările au scăzut.');
+  }
+
+  if (b.foodPercent > a.foodPercent) {
+    alerts.push('Atenție: Food Cost a crescut.');
+  }
+
+  if (b.laborPercent > a.laborPercent) {
+    alerts.push('Atenție: Labor Cost a crescut.');
+  }
+
+  if (b.operatingResult < a.operatingResult) {
+    alerts.push('Atenție: rezultatul operațional a scăzut.');
+  }
+
+  if (alerts.length === 0) {
+    alerts.push('Nu au fost identificate deteriorări ale indicatorilor comparați.');
+  }
+
+  document.getElementById('managerAlerts').innerHTML =
+    alerts.map(alert => `<p>⚠️ ${alert}</p>`).join('');
 }
 
 loadCompareDates();
