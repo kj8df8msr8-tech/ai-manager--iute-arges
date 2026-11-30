@@ -96,6 +96,12 @@ main{padding:15px}
 </form>
 
 <div id="reportResult" class="panel"></div>
+  <div class="panel">
+  <h3>Istoric rapoarte zilnice</h3>
+  <div id="reportHistory">
+    <p>Nu există încă rapoarte salvate.</p>
+  </div>
+</div>
 </div>
 </div>
 <h2>Performance Cockpit</h2>
@@ -284,7 +290,7 @@ if (dailyForm) {
       'restopilot_reports',
       JSON.stringify(reports)
     );
-
+showReportHistory();
     document.getElementById('reportResult').innerHTML = `
       <h3>Raport managerial — ${date}</h3>
       <p>Vânzări nete: <b>${money(sales)}</b></p>
@@ -303,6 +309,37 @@ if (dailyForm) {
     `;
   });
 }
+  // ISTORIC RAPOARTE ZILNICE
+
+function showReportHistory() {
+  const history = document.getElementById('reportHistory');
+  if (!history) return;
+
+  const reports = JSON.parse(
+    localStorage.getItem('restopilot_reports') || '[]'
+  );
+
+  if (reports.length === 0) {
+    history.innerHTML = '<p>Nu există încă rapoarte salvate.</p>';
+    return;
+  }
+
+  reports.sort((a, b) => b.date.localeCompare(a.date));
+
+  history.innerHTML = reports.map(report => `
+    <div class="panel">
+      <h4>Raport: ${report.date}</h4>
+      <p>Vânzări: ${Number(report.sales).toFixed(2)} lei</p>
+      <p>Bonuri: ${report.orders}</p>
+      <p>Food Cost: ${Number(report.foodPercent).toFixed(2)}%</p>
+      <p>Labor Cost: ${Number(report.laborPercent).toFixed(2)}%</p>
+      <p>Prime Cost: ${Number(report.primeCost).toFixed(2)}%</p>
+      <p>Rezultat operațional: ${Number(report.operatingResult).toFixed(2)} lei</p>
+    </div>
+  `).join('');
+}
+
+showReportHistory();
 </script>
 </body>
 </html>
