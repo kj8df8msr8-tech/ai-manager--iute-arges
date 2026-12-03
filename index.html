@@ -67,13 +67,18 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <h3>Datele zilei</h3>
 <div class="field-grid">
 <div><label for="reportDate">Data raportului</label><input type="date" id="reportDate" required></div>
-<div><label for="netSales">Vânzări nete totale (lei)</label><input type="number" id="netSales" min="0" step="0.01" required></div>
+<div><label for="netSales">Vânzări nete totale (lei) · fără TVA</label><input type="number" id="netSales" min="0" step="0.01" required></div>
 <div><label for="orders">Număr bonuri / comenzi</label><input type="number" id="orders" min="0" step="1" required></div>
 <div><label for="foodCost">Cost materii prime (lei)</label><input type="number" id="foodCost" min="0" step="0.01" required></div>
 <div><label for="laborCost">Cost personal (lei)</label><input type="number" id="laborCost" min="0" step="0.01" required></div>
 <div><label for="expenses">Alte cheltuieli operaționale (lei)</label><input type="number" id="expenses" min="0" step="0.01" required></div>
 <div><label for="waste">Pierderi raportate (lei)</label><input type="number" id="waste" min="0" step="0.01" required></div>
 </div>
+<hr>
+<h3>Vânzări cu TVA pe cote</h3>
+<p class="hint">Introdu sumele încasate de la clienți, cu TVA inclus, separat pentru fiecare cotă aplicabilă în data raportului. Aplicația calculează automat baza fără TVA și TVA colectată. Dacă nu completezi această secțiune, poți folosi în continuare câmpul Vânzări nete totale de mai sus.</p>
+<div id="dailyVatInputs" class="field-grid"></div>
+<div id="vatDailySummary" class="notice" aria-live="polite">Completează sumele cu TVA inclus pentru a calcula automat vânzările nete și TVA-ul.</div>
 <hr>
 <h3>Vânzări pe canale</h3>
 <p class="hint">Completează doar canalele active. Dacă un canal nu este folosit, îl poți dezactiva din Configurare. Totalul canalelor trebuie să corespundă vânzărilor nete totale.</p>
@@ -90,18 +95,29 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div class="panel"><div class="field-grid"><div><label for="compareDate1">Ziua de referință</label><select id="compareDate1"><option value="">Alege data</option></select></div><div><label for="compareDate2">Ziua analizată</label><select id="compareDate2"><option value="">Alege data</option></select></div></div><div class="actions"><button class="btn" type="button" onclick="compareReports()">Compară rapoartele</button></div><div id="comparisonResult"></div></div>
 </section>
 <section id="financial" class="page"><h2>P&amp;L financiar</h2><div class="panel"><p>Indicatorii financiari sunt calculați din raportul zilnic. Rezultatul este estimativ și nu înlocuiește contabilitatea.</p><div id="financialSummary" class="muted">Salvează un raport pentru a vedea datele.</div></div><div class="panel"><h3>Praguri manageriale de avertizare</h3><p class="hint">Valorile de mai jos sunt praguri inițiale orientative, nu standarde universale. Ajustează-le în funcție de specificul restaurantului.</p><div class="field-grid"><div><label for="thresholdFood">Food Cost maxim (%)</label><input id="thresholdFood" type="number" min="0" max="100" step="0.1"></div><div><label for="thresholdLabor">Labor Cost maxim (%)</label><input id="thresholdLabor" type="number" min="0" max="100" step="0.1"></div><div><label for="thresholdPrime">Prime Cost maxim (%)</label><input id="thresholdPrime" type="number" min="0" max="200" step="0.1"></div><div><label for="thresholdMargin">Marjă operațională minimă (%)</label><input id="thresholdMargin" type="number" min="-100" max="100" step="0.1"></div></div><div class="actions"><button class="btn" type="button" onclick="saveFinancialThresholds()">Salvează pragurile</button><button class="btn ghost" type="button" onclick="resetFinancialThresholds()">Restabilește valorile inițiale</button></div><div id="thresholdMessage" aria-live="polite"></div></div></section>
-<section id="sales" class="page"><h2>Vânzări & canale</h2><div class="panel"><p>Analiza vânzărilor pe canale este disponibilă după salvarea rapoartelor cu distribuția vânzărilor.</p><div id="salesSummary"></div></div></section>
+<section id="sales" class="page"><h2>Vânzări & canale</h2>
+<div class="panel"><p>Analiza vânzărilor pe canale și evidența TVA sunt calculate din rapoartele zilnice. Sumele pe cote sunt înregistrate cu TVA inclus, iar canalele și indicatorii manageriali folosesc vânzările fără TVA.</p><div id="salesSummary"></div></div>
+<div class="panel"><h3>Centralizator TVA · ultimul raport</h3><div id="salesVatSummary"><p class="muted">Salvează un raport cu distribuția vânzărilor pe cote TVA pentru a vedea centralizatorul.</p></div></div>
+</section>
 <section id="food" class="page"><h2>Food Cost Controller</h2><div class="panel"><p>Monitorizarea costului materiilor prime și a pierderilor. În etapa următoare vom adăuga rețete, costuri standard și abateri teoretic–real.</p></div></section>
 <section id="labor" class="page"><h2>Labor Cost Controller</h2><div class="panel"><p>Monitorizarea costului personalului. În etapa următoare vom adăuga ore lucrate, productivitate și planificarea turelor.</p></div></section>
 <section id="inventory" class="page"><h2>Stocuri & aprovizionare</h2><div class="panel"><p>Modul în pregătire: inventar, furnizori, achiziții și alerte pentru stocuri critice.</p></div></section>
 <section id="waste" class="page"><h2>Managementul pierderilor</h2><div class="panel"><p>Pierderile raportate sunt păstrate separat în raport și nu sunt scăzute a doua oară din rezultatul operațional.</p></div></section>
 <section id="operations" class="page"><h2>Operațiuni zilnice</h2><div class="panel"><p>Checklist operațional — pregătire pentru deschidere.</p><div class="kpi-line"><span>Verificare echipamente</span><input type="checkbox" style="width:auto"></div><div class="kpi-line"><span>Verificare igienă</span><input type="checkbox" style="width:auto"></div><div class="kpi-line"><span>Verificare temperaturi</span><input type="checkbox" style="width:auto"></div><div class="kpi-line"><span>Verificare stocuri</span><input type="checkbox" style="width:auto"></div><div class="kpi-line"><span>Pregătire echipă</span><input type="checkbox" style="width:auto"></div></div></section>
-<section id="settings" class="page"><h2>Configurare restaurant</h2><p class="muted">Activează doar canalele de vânzare folosite de restaurant și personalizează denumirile.</p><div class="panel"><h3>Canale de vânzare</h3><div id="channelSettings" class="channel-list"></div><div class="actions"><button class="btn" type="button" onclick="saveChannelSettings()">Salvează configurarea</button><button class="btn secondary" type="button" onclick="restoreDefaultChannels()">Restabilește cele 3 categorii</button></div><div id="settingsMessage" aria-live="polite"></div></div></section>
+<section id="settings" class="page"><h2>Configurare restaurant</h2><p class="muted">Configurează canalele de vânzare și cotele TVA aplicabile restaurantului.</p>
+<div class="panel"><h3>Canale de vânzare</h3><div id="channelSettings" class="channel-list"></div><div class="actions"><button class="btn" type="button" onclick="saveChannelSettings()">Salvează configurarea</button><button class="btn secondary" type="button" onclick="restoreDefaultChannels()">Restabilește cele 3 categorii</button></div><div id="settingsMessage" aria-live="polite"></div></div>
+<div class="panel"><h3>Administrare TVA</h3><p class="hint">Cotele sunt configurabile. Adaugă o cotă nouă cu data intrării în vigoare; nu modifica o cotă deja folosită în rapoarte. Păstrează perioadele istorice pentru a putea înregistra sau consulta corect datele vechi.</p><div id="vatRateList"></div><hr><h4>Adaugă o cotă TVA</h4><div class="field-grid"><div><label for="newVatRate">Cotă TVA (%)</label><input id="newVatRate" type="number" min="0" max="100" step="0.01" placeholder="Ex. 11"></div><div><label for="newVatFrom">Valabilă de la</label><input id="newVatFrom" type="date"></div><div><label for="newVatTo">Valabilă până la (opțional)</label><input id="newVatTo" type="date"></div></div><div class="actions"><button class="btn" type="button" onclick="addVatRate()">Adaugă cota TVA</button></div><div id="vatSettingsMessage" aria-live="polite"></div></div>
+</section>
 </main></div>
 <script>
 const REPORTS_KEY='restopilot_reports';
 const CHANNELS_KEY='restopilot_sales_channels';
 const FINANCIAL_THRESHOLDS_KEY='restopilot_financial_thresholds';
+const VAT_RATES_KEY='restopilot_vat_rates';
+const DEFAULT_VAT_RATES=[
+ {id:'vat-11-20250801',rate:11,validFrom:'2025-08-01',validTo:'',label:'Cotă redusă'},
+ {id:'vat-21-20250801',rate:21,validFrom:'2025-08-01',validTo:'',label:'Cotă standard'}
+];
 const defaults=[
  {id:'direct',name:'Servire directă',enabled:true},
  {id:'platforms',name:'Livrări prin platforme',enabled:true},
@@ -147,21 +163,72 @@ function checkChannelTotal(){
  else{el.innerHTML=`<div class="status warn">Total canale: ${money(parts)} · Vânzări nete: ${money(total)} · Diferență: ${money(Math.abs(diff))}. Verifică valorile înainte de salvare.</div>`;}
  return Math.abs(diff)<0.011;
 }
-document.addEventListener('input',e=>{if(e.target.id==='netSales'||e.target.classList.contains('channel-amount'))checkChannelTotal();});
+function getVatRates(){
+ try{const saved=JSON.parse(localStorage.getItem(VAT_RATES_KEY));if(Array.isArray(saved)&&saved.length)return saved;}catch(e){}
+ return DEFAULT_VAT_RATES.map(x=>({...x}));
+}
+function saveVatRates(rates){localStorage.setItem(VAT_RATES_KEY,JSON.stringify(rates));}
+function ratesForDate(date){
+ return getVatRates().filter(r=>r.validFrom<=date&&(!r.validTo||date<=r.validTo)).sort((a,b)=>Number(a.rate)-Number(b.rate));
+}
+function renderVatRateSettings(){
+ const rates=getVatRates().sort((a,b)=>a.validFrom.localeCompare(b.validFrom)||Number(a.rate)-Number(b.rate));
+ document.getElementById('vatRateList').innerHTML=rates.length?`<div class="table-wrap"><table><thead><tr><th>Cotă</th><th>Valabilă de la</th><th>Valabilă până la</th><th>Etichetă</th><th>Modifică perioada</th></tr></thead><tbody>${rates.map(r=>`<tr><td><strong>${fmtNumber(r.rate)}%</strong></td><td>${esc(r.validFrom)}</td><td>${r.validTo?esc(r.validTo):'Fără termen stabilit'}</td><td>${esc(r.label||'Cotă TVA configurată')}</td><td><input type="date" id="vat-end-${esc(r.id)}" value="${esc(r.validTo||'')}" aria-label="Data de sfârșit pentru cota ${fmtNumber(r.rate)}%"><button class="btn ghost" type="button" onclick="updateVatRateEnd('${esc(r.id)}')">Salvează data</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu există cote TVA configurate.</p>';
+}
+function updateVatRateEnd(id){
+ const input=document.getElementById('vat-end-'+id),end=input.value,rates=getVatRates(),item=rates.find(r=>r.id===id),msg=document.getElementById('vatSettingsMessage');
+ if(!item)return;
+ if(end&&end<item.validFrom){msg.innerHTML='<div class="status error">Data de sfârșit nu poate fi anterioară datei de început.</div>';return;}
+ const overlaps=rates.some(r=>r.id!==id&&Number(r.rate)===Number(item.rate)&&r.validFrom<=(end||'9999-12-31')&&(!r.validTo||r.validTo>=item.validFrom));
+ if(overlaps){msg.innerHTML='<div class="status error">Există deja o perioadă suprapusă pentru aceeași cotă TVA. Verifică datele înainte de salvare.</div>';return;}
+ item.validTo=end;saveVatRates(rates);renderVatRateSettings();renderDailyVatInputs();msg.innerHTML='<div class="status ok">Perioada cotei TVA a fost actualizată. Rapoartele deja salvate nu sunt modificate.</div>';
+}
+function addVatRate(){
+ const rate=Number(document.getElementById('newVatRate').value),from=document.getElementById('newVatFrom').value,to=document.getElementById('newVatTo').value;
+ const msg=document.getElementById('vatSettingsMessage');
+ if(!Number.isFinite(rate)||rate<0||rate>100||!from){msg.innerHTML='<div class="status error">Introdu o cotă între 0 și 100 și data de început.</div>';return;}
+ if(to&&to<from){msg.innerHTML='<div class="status error">Data de sfârșit nu poate fi anterioară datei de început.</div>';return;}
+ const rates=getVatRates();
+ const duplicate=rates.some(r=>Number(r.rate)===rate&&r.validFrom===from&&r.validTo===to);
+ if(duplicate){msg.innerHTML='<div class="status warn">Această cotă există deja pentru perioada selectată.</div>';return;}
+ rates.push({id:'vat-'+Date.now(),rate,validFrom:from,validTo:to,label:'Cotă configurată'});
+ saveVatRates(rates);renderVatRateSettings();renderDailyVatInputs();msg.innerHTML='<div class="status ok">Cota TVA a fost adăugată. Verifică perioadele pentru a evita suprapunerile.</div>';
+}
+function renderDailyVatInputs(){
+ const date=document.getElementById('reportDate').value||localDate(),rates=ratesForDate(date),wrap=document.getElementById('dailyVatInputs');
+ if(!rates.length){wrap.innerHTML='<p class="hint">Nu există cote TVA configurate pentru această dată. Adaugă o cotă în Configurare → Administrare TVA.</p>';return;}
+ wrap.innerHTML=rates.map(r=>`<div><label for="vat-gross-${esc(r.id)}">Vânzări cu TVA ${fmtNumber(r.rate)}% (lei)</label><input type="number" class="vat-gross-input" id="vat-gross-${esc(r.id)}" data-vat-id="${esc(r.id)}" data-vat-rate="${Number(r.rate)}" min="0" step="0.01" value="0"><div class="hint">Perioadă: ${esc(r.validFrom)} – ${r.validTo?esc(r.validTo):'prezent'}</div></div>`).join('');
+ updateVatDailySummary();
+}
+function calculateVatBreakdown(){
+ const rows=[...document.querySelectorAll('.vat-gross-input')].map(el=>{const gross=Number(el.value||0),rate=Number(el.dataset.vatRate||0),net=gross/(1+rate/100);return {id:el.dataset.vatId,rate,gross,net,vat:gross-net};}).filter(x=>x.gross>0);
+ return {rows,grossTotal:rows.reduce((s,x)=>s+x.gross,0),netTotal:rows.reduce((s,x)=>s+x.net,0),vatTotal:rows.reduce((s,x)=>s+x.vat,0)};
+}
+function updateVatDailySummary(){
+ const box=document.getElementById('vatDailySummary');if(!box)return;
+ const v=calculateVatBreakdown();
+ if(!v.rows.length){box.innerHTML='Nu ai introdus sume cu TVA pe cote. Poți folosi câmpul Vânzări nete totale pentru rapoarte agregate fără detaliu TVA.';return;}
+ box.innerHTML=`<strong>Total încasări cu TVA: ${money(v.grossTotal)}</strong><br>Vânzări fără TVA: <strong>${money(v.netTotal)}</strong><br>TVA colectată estimativ: <strong>${money(v.vatTotal)}</strong><div class="hint">Valorile se calculează din sumele brute introduse, folosind cotele valabile la data raportului.</div>`;
+ document.getElementById('netSales').value=v.netTotal.toFixed(2);
+ checkChannelTotal();
+}
+
+document.addEventListener('input',e=>{if(e.target.id==='netSales'||e.target.classList.contains('channel-amount'))checkChannelTotal();if(e.target.classList.contains('vat-gross-input'))updateVatDailySummary();});
+document.getElementById('reportDate').addEventListener('change',renderDailyVatInputs);
 document.getElementById('dailyReportForm').addEventListener('submit',e=>{
  e.preventDefault();
- const date=document.getElementById('reportDate').value,sales=Number(document.getElementById('netSales').value),orders=Number(document.getElementById('orders').value),food=Number(document.getElementById('foodCost').value),labor=Number(document.getElementById('laborCost').value),expenses=Number(document.getElementById('expenses').value),waste=Number(document.getElementById('waste').value);
+ const date=document.getElementById('reportDate').value,vat=calculateVatBreakdown(),sales=vat.rows.length?vat.netTotal:Number(document.getElementById('netSales').value),orders=Number(document.getElementById('orders').value),food=Number(document.getElementById('foodCost').value),labor=Number(document.getElementById('laborCost').value),expenses=Number(document.getElementById('expenses').value),waste=Number(document.getElementById('waste').value);
  const channels=getChannels().filter(c=>c.enabled).map(c=>({id:c.id,name:c.name,value:Number(document.querySelector(`[data-channel="${c.id}"]`)?.value||0)}));
  const channelTotal=channels.reduce((s,c)=>s+c.value,0);
  if(!channels.length){alert('Activează cel puțin un canal în Configurare.');return;}
  if(Math.abs(channelTotal-sales)>0.01){if(!confirm(`Atenție: suma canalelor (${money(channelTotal)}) nu este egală cu vânzările nete (${money(sales)}). Salvezi oricum?`))return;}
  if([sales,orders,food,labor,expenses,waste,...channels.map(c=>c.value)].some(v=>v<0)){alert('Valorile nu pot fi negative.');return;}
  const foodPercent=sales?food/sales*100:0,laborPercent=sales?labor/sales*100:0,primeCost=foodPercent+laborPercent,averageCheck=orders?sales/orders:0,operatingResult=sales-food-labor-expenses;
- const report={date,sales,orders,food,labor,expenses,waste,observations:document.getElementById('observations').value,foodPercent,laborPercent,primeCost,averageCheck,operatingResult,channels,channelTotal};
+ const report={date,sales,orders,food,labor,expenses,waste,observations:document.getElementById('observations').value,foodPercent,laborPercent,primeCost,averageCheck,operatingResult,channels,channelTotal,vatBreakdown:vat.rows,vatGrossTotal:vat.grossTotal,vatNetTotal:vat.netTotal,vatTotal:vat.vatTotal};
  const reports=getReports(),idx=reports.findIndex(r=>r.date===date);if(idx>=0)reports[idx]=report;else reports.push(report);
  localStorage.setItem(REPORTS_KEY,JSON.stringify(reports));
  document.getElementById('reportResult').style.display='block';
- document.getElementById('reportResult').innerHTML=`<h3>Raport managerial · ${esc(date)}</h3><div class="grid"><div class="metric"><div class="label">Vânzări nete</div><div class="number">${money(sales)}</div></div><div class="metric"><div class="label">Bon mediu</div><div class="number">${money(averageCheck)}</div></div><div class="metric"><div class="label">Food Cost</div><div class="number">${fmtPct(foodPercent)}</div></div><div class="metric"><div class="label">Labor Cost</div><div class="number">${fmtPct(laborPercent)}</div></div><div class="metric"><div class="label">Prime Cost</div><div class="number">${fmtPct(primeCost)}</div></div><div class="metric"><div class="label">Rezultat operațional estimativ</div><div class="number">${money(operatingResult)}</div></div></div><h3>Distribuția vânzărilor</h3>${channels.map(c=>`<div class="kpi-line"><span>${esc(c.name)}</span><strong>${money(c.value)} · ${fmtPct(sales?(c.value/sales*100):0)}</strong></div>`).join('')}<p class="hint">Pierderi raportate: ${money(waste)} · Pierderile sunt afișate separat și nu sunt scăzute a doua oară.</p><div class="status ok">Raport salvat în acest browser.</div>`;
+ document.getElementById('reportResult').innerHTML=`<h3>Raport managerial · ${esc(date)}</h3><div class="grid"><div class="metric"><div class="label">Vânzări nete</div><div class="number">${money(sales)}</div></div><div class="metric"><div class="label">Bon mediu</div><div class="number">${money(averageCheck)}</div></div><div class="metric"><div class="label">Food Cost</div><div class="number">${fmtPct(foodPercent)}</div></div><div class="metric"><div class="label">Labor Cost</div><div class="number">${fmtPct(laborPercent)}</div></div><div class="metric"><div class="label">Prime Cost</div><div class="number">${fmtPct(primeCost)}</div></div><div class="metric"><div class="label">Rezultat operațional estimativ</div><div class="number">${money(operatingResult)}</div></div></div><h3>Distribuția vânzărilor nete</h3>${channels.map(c=>`<div class="kpi-line"><span>${esc(c.name)}</span><strong>${money(c.value)} · ${fmtPct(sales?(c.value/sales*100):0)}</strong></div>`).join('')}${vat.rows.length?`<h3>Centralizator TVA</h3><div class="kpi-line"><span>Vânzări cu TVA inclus</span><strong>${money(vat.grossTotal)}</strong></div>${vat.rows.map(v=>`<div class="kpi-line"><span>TVA ${fmtNumber(v.rate)}% · bază ${money(v.net)}</span><strong>${money(v.vat)}</strong></div>`).join('')}<div class="kpi-line"><strong>Total TVA colectată</strong><strong>${money(vat.vatTotal)}</strong></div>`:''}<p class="hint">Pierderi raportate: ${money(waste)} · Pierderile sunt afișate separat și nu sunt scăzute a doua oară.</p><div class="status ok">Raport salvat în acest browser.</div>`;
  renderHistory();loadCompareDates();renderSummaries();
 });
 function renderHistory(){
@@ -385,9 +452,13 @@ function renderSummaries(){
  if(!alerts.length){alerts.push(['ok','Indicatorii sunt în limitele pragurilor setate','Nu au fost identificate depășiri ale pragurilor configurate pentru acest raport.']);actions.push('Continuă monitorizarea zilnică și compară rezultatele pe perioade similare.');}
  let trendHtml=previous?`<h3>Evoluție față de raportul anterior (${esc(previous.date)})</h3><div class="kpi-line"><span>Vânzări nete</span><strong>${signed(sales-Number(previous.sales||0))} lei (${relativeChange(previous.sales,sales)})</strong></div><div class="kpi-line"><span>Rezultat operațional</span><strong>${signed(result-Number(previous.operatingResult||0))} lei</strong></div><div class="kpi-line"><span>Food Cost</span><strong>${signed(foodPct-Number(previous.foodPercent??(previous.sales?previous.food/previous.sales*100:0)))} pp</strong></div><div class="kpi-line"><span>Labor Cost</span><strong>${signed(laborPct-Number(previous.laborPercent??(previous.sales?previous.labor/previous.sales*100:0)))} pp</strong></div>`:'<p class="hint">Este disponibil un singur raport. După salvarea unei alte zile, aici va apărea și evoluția față de raportul anterior.</p>';
  document.getElementById('financialSummary').innerHTML=`<div class="notice"><strong>Raport analizat: ${esc(r.date)}</strong><br>Rezultatele sunt estimări manageriale bazate pe datele introduse, nu valori contabile certificate.</div><h3>Indicatori financiari și ce înseamnă</h3>${metricRows.map(([name,value,desc])=>`<div class="kpi-line"><div><strong>${name}</strong><div class="hint">${desc}</div></div><strong style="text-align:right">${value}</strong></div>`).join('')}<hr>${trendHtml}<hr><h3>Evaluare managerială</h3>${alerts.map(([kind,title,desc])=>`<div class="status ${kind}"><strong>${title}</strong><br>${desc}</div>`).join('')}<h3>Ce recomandă sistemul</h3><ol>${actions.map(a=>`<li style="margin:8px 0">${a}</li>`).join('')}</ol><p class="hint">Praguri active: Food Cost ${fmtPct(t.food)} · Labor Cost ${fmtPct(t.labor)} · Prime Cost ${fmtPct(t.prime)} · Marjă minimă ${fmtPct(t.margin)}. Pragurile sunt configurabile mai sus și trebuie validate pentru fiecare restaurant.</p><p class="hint">Ultimul raport: ${esc(r.date)}. Pierderile raportate (${money(r.waste||0)}) sunt afișate separat și nu sunt scăzute a doua oară din rezultat.</p>`;
- salesSummary.innerHTML=(r.channels||[]).length?r.channels.map(c=>`<div class="kpi-line"><span>${esc(c.name)}</span><strong>${money(c.value)} · ${fmtPct(sales?(c.value/sales*100):0)}</strong></div>`).join(''):'<p class="muted">Raportul selectat nu conține distribuția pe canale.</p>';
+ salesSummary.innerHTML=(r.channels||[]).length?`<h3>Vânzări nete pe canale</h3>${r.channels.map(c=>`<div class="kpi-line"><span>${esc(c.name)}</span><strong>${money(c.value)} · ${fmtPct(sales?(c.value/sales*100):0)}</strong></div>`).join('')}`:'<p class="muted">Raportul selectat nu conține distribuția pe canale.</p>';
+ const vatBox=document.getElementById('salesVatSummary');
+ vatBox.innerHTML=(r.vatBreakdown||[]).length?`<div class="kpi-line"><span>Vânzări cu TVA inclus</span><strong>${money(r.vatGrossTotal)}</strong></div><div class="kpi-line"><span>Vânzări fără TVA</span><strong>${money(r.vatNetTotal??sales)}</strong></div>${r.vatBreakdown.map(v=>`<div class="kpi-line"><span>Bază fără TVA · ${fmtNumber(v.rate)}%</span><strong>${money(v.net)}</strong></div><div class="kpi-line"><span>TVA colectată · ${fmtNumber(v.rate)}%</span><strong>${money(v.vat)}</strong></div>`).join('')}<div class="kpi-line"><strong>Total TVA colectată</strong><strong>${money(r.vatTotal)}</strong></div>`:'<p class="muted">Raportul selectat a fost salvat fără detaliu TVA pe cote. Rapoartele vechi rămân nemodificate; detaliul TVA va apărea pentru rapoartele înregistrate cu această funcție.</p>';
 }
 document.getElementById('reportDate').value=localDate();
-loadFinancialThresholdInputs();renderChannelInputs();renderChannelSettings();renderHistory();loadCompareDates();renderSummaries();
+if(!localStorage.getItem(VAT_RATES_KEY))saveVatRates(DEFAULT_VAT_RATES.map(x=>({...x})));
+document.getElementById('newVatFrom').value=localDate();
+loadFinancialThresholdInputs();renderChannelInputs();renderChannelSettings();renderVatRateSettings();renderDailyVatInputs();renderHistory();loadCompareDates();renderSummaries();
 </script>
 </body></html>
