@@ -462,9 +462,9 @@ showReportHistory();
       <p>Vânzări nete: <b>${money(sales)}</b></p>
       <p>Număr bonuri: <b>${orders}</b></p>
       <p>Bon mediu: <b>${money(averageCheck)}</b></p>
-      <p>Food Cost: <b>${foodPercent.toFixed(2)}%</b></p>
-      <p>Labor Cost: <b>${laborPercent.toFixed(2)}%</b></p>
-      <p>Prime Cost: <b>${primeCost.toFixed(2)}%</b></p>
+<p>Food Cost: <b>${foodPercent.toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</b></p>
+<p>Labor Cost: <b>${laborPercent.toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</b></p>
+<p>Prime Cost: <b>${primeCost.toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</b></p>
       <p>Rezultat operațional estimativ:
       <b>${money(operatingResult)}</b></p>
       <p>Pierderi raportate: <b>${money(waste)}</b></p>
@@ -497,9 +497,9 @@ function showReportHistory() {
       <h4>Raport: ${report.date}</h4>
       <p>Vânzări: ${Number(report.sales).toFixed(2)} lei</p>
       <p>Bonuri: ${report.orders}</p>
-      <p>Food Cost: ${Number(report.foodPercent).toFixed(2)}%</p>
-      <p>Labor Cost: ${Number(report.laborPercent).toFixed(2)}%</p>
-      <p>Prime Cost: ${Number(report.primeCost).toFixed(2)}%</p>
+  <p>Food Cost: ${Number(report.foodPercent).toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</p>
+<p>Labor Cost: ${Number(report.laborPercent).toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</p>
+<p>Prime Cost: ${Number(report.primeCost).toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</p>
       <p>Rezultat operațional: ${Number(report.operatingResult).toFixed(2)} lei</p>
     </div>
   `).join('');
