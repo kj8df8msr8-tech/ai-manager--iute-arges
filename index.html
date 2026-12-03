@@ -34,6 +34,10 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c8d9ff;border-color:v
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650;background:#fafbfe}
 .table-wrap{overflow-x:auto}.history-item{padding:14px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}
 .kpi-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.kpi-line:last-child{border:0}
+.comparison-good{color:var(--green)}.comparison-bad{color:var(--red)}
+.comparison-table td{vertical-align:top}
+.analysis-note{font-size:12px;color:var(--muted)}
+
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 @media(max-width:780px){.layout{display:block}nav{width:100%;display:flex;overflow-x:auto;gap:5px;padding:8px}nav .nav-label{display:none}nav button{white-space:nowrap;width:auto;min-width:max-content;margin:0}main{padding:16px}.field-grid{grid-template-columns:1fr}header{padding:18px}}
 </style>
@@ -102,7 +106,19 @@ const defaults=[
  {id:'platforms',name:'Livrări prin platforme',enabled:true},
  {id:'takeaway',name:'Takeaway',enabled:true}
 ];
+const fmtNumber=n=>Number(n||0).toLocaleString('ro-RO',{minimumFractionDigits:0,maximumFractionDigits:2});
+const fmtPct=n=>fmtNumber(n)+'%';
 const money=n=>Number(n||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
+const signed=n=>(Number(n)>0?'+':'')+fmtNumber(n);
+const relativeChange=(before,after)=>{
+ const base=Number(before||0),next=Number(after||0);
+ if(base===0)return next===0?'0%':'n/a';
+ return signed((next-base)/Math.abs(base)*100)+'%';
+};
+const localDate=()=>{
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getChannels(){try{const saved=JSON.parse(localStorage.getItem(CHANNELS_KEY));if(Array.isArray(saved)&&saved.length===3)return saved; }catch(e){}return defaults.map(x=>({...x}));}
 function saveChannels(ch){localStorage.setItem(CHANNELS_KEY,JSON.stringify(ch));}
@@ -144,81 +160,208 @@ document.getElementById('dailyReportForm').addEventListener('submit',e=>{
  const reports=getReports(),idx=reports.findIndex(r=>r.date===date);if(idx>=0)reports[idx]=report;else reports.push(report);
  localStorage.setItem(REPORTS_KEY,JSON.stringify(reports));
  document.getElementById('reportResult').style.display='block';
- document.getElementById('reportResult').innerHTML=`<h3>Raport managerial · ${esc(date)}</h3><div class="grid"><div class="metric"><div class="label">Vânzări nete</div><div class="number">${money(sales)}</div></div><div class="metric"><div class="label">Bon mediu</div><div class="number">${money(averageCheck)}</div></div><div class="metric"><div class="label">Food Cost</div><div class="number">${foodPercent.toFixed(2)}%</div></div><div class="metric"><div class="label">Labor Cost</div><div class="number">${laborPercent.toFixed(2)}%</div></div><div class="metric"><div class="label">Prime Cost</div><div class="number">${primeCost.toFixed(2)}%</div></div><div class="metric"><div class="label">Rezultat operațional estimativ</div><div class="number">${money(operatingResult)}</div></div></div><h3>Distribuția vânzărilor</h3>${channels.map(c=>`<div class="kpi-line"><span>${esc(c.name)}</span><strong>${money(c.value)} · ${sales?(c.value/sales*100).toFixed(1):'0.0'}%</strong></div>`).join('')}<p class="hint">Pierderi raportate: ${money(waste)} · Pierderile sunt afișate separat și nu sunt scăzute a doua oară.</p><div class="status ok">Raport salvat în acest browser.</div>`;
+ document.getElementById('reportResult').innerHTML=`<h3>Raport managerial · ${esc(date)}</h3><div class="grid"><div class="metric"><div class="label">Vânzări nete</div><div class="number">${money(sales)}</div></div><div class="metric"><div class="label">Bon mediu</div><div class="number">${money(averageCheck)}</div></div><div class="metric"><div class="label">Food Cost</div><div class="number">${fmtPct(foodPercent)}</div></div><div class="metric"><div class="label">Labor Cost</div><div class="number">${fmtPct(laborPercent)}</div></div><div class="metric"><div class="label">Prime Cost</div><div class="number">${fmtPct(primeCost)}</div></div><div class="metric"><div class="label">Rezultat operațional estimativ</div><div class="number">${money(operatingResult)}</div></div></div><h3>Distribuția vânzărilor</h3>${channels.map(c=>`<div class="kpi-line"><span>${esc(c.name)}</span><strong>${money(c.value)} · ${fmtPct(sales?(c.value/sales*100):0)}</strong></div>`).join('')}<p class="hint">Pierderi raportate: ${money(waste)} · Pierderile sunt afișate separat și nu sunt scăzute a doua oară.</p><div class="status ok">Raport salvat în acest browser.</div>`;
  renderHistory();loadCompareDates();renderSummaries();
 });
 function renderHistory(){
  const reports=getReports().sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('reportCount').textContent=reports.length+' rapoarte';
- document.getElementById('reportHistory').innerHTML=reports.length?`<div class="table-wrap"><table><thead><tr><th>Data</th><th>Vânzări</th><th>Bonuri</th><th>Food Cost</th><th>Labor Cost</th><th>Rezultat estimativ</th></tr></thead><tbody>${reports.map(r=>`<tr><td>${esc(r.date)}</td><td>${money(r.sales)}</td><td>${r.orders??'—'}</td><td>${Number(r.foodPercent||0).toFixed(1)}%</td><td>${Number(r.laborPercent||0).toFixed(1)}%</td><td>${money(r.operatingResult)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu există încă rapoarte salvate.</p>';
+ document.getElementById('reportHistory').innerHTML=reports.length?`<div class="table-wrap"><table><thead><tr><th>Data</th><th>Vânzări</th><th>Bonuri</th><th>Food Cost</th><th>Labor Cost</th><th>Rezultat estimativ</th></tr></thead><tbody>${reports.map(r=>`<tr><td>${esc(r.date)}</td><td>${money(r.sales)}</td><td>${r.orders??'—'}</td><td>${fmtPct(r.foodPercent)}</td><td>${fmtPct(r.laborPercent)}</td><td>${money(r.operatingResult)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu există încă rapoarte salvate.</p>';
 }
 function loadCompareDates(){const reports=getReports().sort((a,b)=>b.date.localeCompare(a.date));['compareDate1','compareDate2'].forEach(id=>{const el=document.getElementById(id),old=el.value;el.innerHTML='<option value="">Alege data</option>'+reports.map(r=>`<option value="${esc(r.date)}">${esc(r.date)}</option>`).join('');if(reports.some(r=>r.date===old))el.value=old;});}
 function compareReports(){
- const rs=getReports(),d1=document.getElementById('compareDate1').value,d2=document.getElementById('compareDate2').value,a=rs.find(r=>r.date===d1),b=rs.find(r=>r.date===d2),out=document.getElementById('comparisonResult');
- if(!a||!b||d1===d2){out.innerHTML='<div class="status warn">Alege două zile diferite pentru comparație.</div>';return;}
- const diff=(x,y)=>{const n=Number(y||0)-Number(x||0);return (n>0?'+':'')+n.toLocaleString('ro-RO',{maximumFractionDigits:2});};
- const line=(label,x,y,suffix=' lei')=>`<div class="kpi-line"><span>${label}</span><strong>${diff(x,y)}${suffix}</strong></div>`;
- out.innerHTML=`<h3>Rezultatul comparației</h3><p class="muted">Zi de referință: ${esc(d1)} · Zi analizată: ${esc(d2)}</p>${line('Vânzări',a.sales,b.sales)}${line('Număr bonuri',a.orders,b.orders,'')}${line('Bon mediu',a.averageCheck,b.averageCheck)}${line('Food Cost',a.foodPercent,b.foodPercent,' puncte procentuale')}${line('Labor Cost',a.laborPercent,b.laborPercent,' puncte procentuale')}${line('Rezultat operațional',a.operatingResult,b.operatingResult)}<hr><h3>Distribuția pe canale</h3>${getChannels().map(c=>{const av=(a.channels||[]).find(x=>x.id===c.id)?.value,bv=(b.channels||[]).find(x=>x.id===c.id)?.value;if(av===undefined&&bv===undefined)return '';return line(c.name,av||0,bv||0);}).join('')}<div class="notice">Valorile pozitive indică o creștere în ziua analizată; cele negative indică o scădere. Interpretarea depinde de indicator.</div>`;
- out.insertAdjacentHTML('beforeend',buildManagerialAnalysis(a,b));
+ const rs=getReports();
+ const d1=document.getElementById('compareDate1').value;
+ const d2=document.getElementById('compareDate2').value;
+ const a=rs.find(r=>r.date===d1),b=rs.find(r=>r.date===d2);
+ const out=document.getElementById('comparisonResult');
+
+ if(!a||!b){
+  out.innerHTML='<div class="status warn">Alege două zile pentru comparație.</div>';
+  return;
+ }
+ if(d1===d2){
+  out.innerHTML='<div class="status warn">Alege două zile diferite. Prima zi este reperul, a doua zi este analizată.</div>';
+  return;
+ }
+ out.innerHTML=buildComparison(a,b);
 }
 
-function buildManagerialAnalysis(a,b){
- const pct=(x,y)=>Number(x)>0?((Number(y)-Number(x))/Number(x))*100:null;
- const foodDelta=Number(b.foodPercent||0)-Number(a.foodPercent||0);
- const laborDelta=Number(b.laborPercent||0)-Number(a.laborPercent||0);
- const resultDelta=Number(b.operatingResult||0)-Number(a.operatingResult||0);
- const alerts=[],favorable=[],watch=[];
- const alert=(level,title,meaning,verify,action,next)=>alerts.push({level,title,meaning,verify,action,next});
- const salesPct=pct(a.sales,b.sales),ordersPct=pct(a.orders,b.orders),avgPct=pct(a.averageCheck,b.averageCheck);
+function buildComparison(a,b){
+ const averageA=Number(a.orders)>0?Number(a.sales)/Number(a.orders):Number(a.averageCheck||0);
+ const averageB=Number(b.orders)>0?Number(b.sales)/Number(b.orders):Number(b.averageCheck||0);
+ const foodA=Number(a.foodPercent??(a.sales?Number(a.food||0)/Number(a.sales)*100:0));
+ const foodB=Number(b.foodPercent??(b.sales?Number(b.food||0)/Number(b.sales)*100:0));
+ const laborA=Number(a.laborPercent??(a.sales?Number(a.labor||0)/Number(a.sales)*100:0));
+ const laborB=Number(b.laborPercent??(b.sales?Number(b.labor||0)/Number(b.sales)*100:0));
+ const resultA=Number(a.operatingResult??(Number(a.sales||0)-Number(a.food||0)-Number(a.labor||0)-Number(a.expenses||0)));
+ const resultB=Number(b.operatingResult??(Number(b.sales||0)-Number(b.food||0)-Number(b.labor||0)-Number(b.expenses||0)));
+ const delta=(x,y)=>Number(y||0)-Number(x||0);
 
- if(salesPct!==null&&salesPct<=-5) alert('error','Vânzările au scăzut','Vânzările nete au scăzut cu '+Math.abs(salesPct).toFixed(1)+'% față de ziua de referință.','Traficul, programul, disponibilitatea produselor, promoțiile și eventualele întreruperi.','Compară vânzările pe intervale orare și pe canale. Discută cu responsabilul de tură despre intervalele slabe.','Vânzări nete pe interval orar și canal');
- else if(salesPct!==null&&salesPct>=5) favorable.push('Vânzările au crescut cu '+salesPct.toFixed(1)+'%. Identifică intervalele și canalele care au contribuit și verifică dacă evoluția se menține.');
- else watch.push('Vânzări nete: urmărește evoluția zilnică și compară zile similare ale săptămânii.');
+ const rows=[
+  {name:'Vânzări nete',before:money(a.sales),after:money(b.sales),change:signed(delta(a.sales,b.sales))+' lei',relative:relativeChange(a.sales,b.sales),direction:delta(a.sales,b.sales)>=0?'good':'bad',note:'Evoluția veniturilor nete'},
+  {name:'Număr bonuri / comenzi',before:fmtNumber(a.orders),after:fmtNumber(b.orders),change:signed(delta(a.orders,b.orders)),relative:relativeChange(a.orders,b.orders),direction:delta(a.orders,b.orders)>=0?'good':'bad',note:'Evoluția volumului de tranzacții'},
+  {name:'Bon mediu',before:money(averageA),after:money(averageB),change:signed(averageB-averageA)+' lei',relative:relativeChange(averageA,averageB),direction:averageB>=averageA?'good':'bad',note:'Vânzări nete împărțite la numărul de bonuri'},
+  {name:'Cost materii prime',before:money(a.food),after:money(b.food),change:signed(delta(a.food,b.food))+' lei',relative:relativeChange(a.food,b.food),direction:delta(a.food,b.food)<=0?'good':'bad',note:'Valoarea cheltuielii cu materiile prime'},
+  {name:'Food Cost',before:fmtPct(foodA),after:fmtPct(foodB),change:signed(foodB-foodA)+' pp',relative:'—',direction:foodB<=foodA?'good':'bad',note:'Ponderea materiilor prime în vânzările nete; variația este în puncte procentuale'},
+  {name:'Cost personal',before:money(a.labor),after:money(b.labor),change:signed(delta(a.labor,b.labor))+' lei',relative:relativeChange(a.labor,b.labor),direction:delta(a.labor,b.labor)<=0?'good':'bad',note:'Valoarea cheltuielii cu personalul'},
+  {name:'Labor Cost',before:fmtPct(laborA),after:fmtPct(laborB),change:signed(laborB-laborA)+' pp',relative:'—',direction:laborB<=laborA?'good':'bad',note:'Ponderea costului personalului în vânzările nete; variația este în puncte procentuale'},
+  {name:'Prime Cost',before:fmtPct(foodA+laborA),after:fmtPct(foodB+laborB),change:signed((foodB+laborB)-(foodA+laborA))+' pp',relative:'—',direction:(foodB+laborB)<=(foodA+laborA)?'good':'bad',note:'Food Cost + Labor Cost'},
+  {name:'Alte cheltuieli operaționale',before:money(a.expenses),after:money(b.expenses),change:signed(delta(a.expenses,b.expenses))+' lei',relative:relativeChange(a.expenses,b.expenses),direction:delta(a.expenses,b.expenses)<=0?'good':'bad',note:'Cheltuieli operaționale introduse separat'},
+  {name:'Pierderi raportate',before:money(a.waste),after:money(b.waste),change:signed(delta(a.waste,b.waste))+' lei',relative:relativeChange(a.waste,b.waste),direction:delta(a.waste,b.waste)<=0?'good':'bad',note:'Urmărite separat; nu sunt scăzute încă o dată din rezultat'},
+  {name:'Rezultat operațional estimativ',before:money(resultA),after:money(resultB),change:signed(resultB-resultA)+' lei',relative:relativeChange(resultA,resultB),direction:resultB>=resultA?'good':'bad',note:'Vânzări minus materii prime, personal și alte cheltuieli'}
+ ];
 
- if(ordersPct!==null&&ordersPct<=-5) alert('error','Numărul de bonuri a scăzut','Numărul de bonuri/comenzi este mai mic cu '+Math.abs(ordersPct).toFixed(1)+'%.','Traficul, comenzile anulate, disponibilitatea canalelor și timpul de servire.','Identifică intervalele cu cele mai puține bonuri și verifică dacă au existat blocaje sau lipsă de produse.','Bonuri/comenzi pe interval și anulări');
- else if(ordersPct!==null&&ordersPct>=5) favorable.push('Numărul de bonuri a crescut cu '+ordersPct.toFixed(1)+'%. Verifică dacă echipa și timpii de servire au susținut volumul.');
- else watch.push('Număr de bonuri/comenzi: urmărește volumul și comenzile anulate.');
+ const tableRows=rows.map(r=>`<tr>
+  <td><strong>${esc(r.name)}</strong><div class="hint">${esc(r.note)}</div></td>
+  <td>${esc(r.before)}</td><td>${esc(r.after)}</td>
+  <td><strong class="${r.direction==='good'?'comparison-good':'comparison-bad'}">${esc(r.change)}</strong></td>
+  <td>${esc(r.relative)}</td>
+ </tr>`).join('');
 
- if(avgPct!==null&&avgPct<=-5) alert('warn','Bonul mediu a scăzut','Valoarea medie a unei tranzacții a scăzut cu '+Math.abs(avgPct).toFixed(1)+'%.','Mixul de produse, comenzile suplimentare, ofertele și diferențele dintre canale.','Analizează produsele comandate împreună și discută cu echipa despre recomandări potrivite.','Bon mediu și produse per bon');
- else if(avgPct!==null&&avgPct>=5) favorable.push('Bonul mediu a crescut cu '+avgPct.toFixed(1)+'%. Verifică ce produse sau combinații au contribuit.');
- else watch.push('Bon mediu: urmărește valoarea și structura produselor comandate.');
+ return `<div class="panel">
+  <h3>Rezultatul comparației</h3>
+  <p class="muted">Zi de referință: <strong>${esc(a.date)}</strong> · Zi analizată: <strong>${esc(b.date)}</strong></p>
+  <div class="notice">Prima zi este reperul, iar a doua zi este evaluată față de aceasta. Pentru concluzii mai corecte, compară pe cât posibil zile similare ale săptămânii și ține cont de evenimente sau program diferit.</div>
+  <div class="table-wrap"><table><thead><tr><th>Indicator</th><th>Referință</th><th>Analizată</th><th>Diferență</th><th>Variație relativă</th></tr></thead><tbody>${tableRows}</tbody></table></div>
+  <p class="hint">„pp” înseamnă puncte procentuale. De exemplu, trecerea de la 4% la 30% înseamnă +26 pp, nu +26%. Variația relativă este afișată separat pentru valorile în lei și volum.</p>
+  <hr><h3>Distribuția vânzărilor pe canale</h3>
+  ${buildChannelComparison(a,b)}
+ </div>
+ ${buildManagerialAnalysis(a,b,{averageA,averageB,foodA,foodB,laborA,laborB,resultA,resultB})}`;
+}
 
- if(foodDelta>=2) alert('error','Food Cost s-a deteriorat','Food Cost a crescut cu '+foodDelta.toFixed(2)+' puncte procentuale.','Prețurile de achiziție, gramajele, rețetele, porționarea, retururile și pierderile.','Verifică produsele cu rulaj și cost ridicat; compară consumul real cu rețetarul înainte de a modifica rețetele.','Food Cost, consum teoretic versus real și pierderi');
- else if(foodDelta>=1) alert('warn','Food Cost necesită atenție','Food Cost a crescut cu '+foodDelta.toFixed(2)+' puncte procentuale.','Prețurile de achiziție, gramajele și pierderile raportate.','Controlează prin sondaj produsele cu rulaj mare și verifică documentele de recepție.','Food Cost și pierderi pe produs');
- else if(foodDelta<=-1) favorable.push('Food Cost s-a îmbunătățit cu '+Math.abs(foodDelta).toFixed(2)+' puncte procentuale. Verifică să nu fie efectul unor lipsuri sau subporționări.');
- else watch.push('Food Cost: urmărește abaterea față de nivelul-țintă al restaurantului.');
+function buildChannelComparison(a,b){
+ const map=new Map();
+ [...(a.channels||[]),...(b.channels||[])].forEach(c=>{
+  const key=String(c.id||c.name);
+  if(!map.has(key))map.set(key,{id:key,name:c.name||key,before:0,after:0,hasBefore:false,hasAfter:false});
+ });
+ (a.channels||[]).forEach(c=>{const x=map.get(String(c.id||c.name));x.before=Number(c.value||0);x.name=c.name||x.name;x.hasBefore=true;});
+ (b.channels||[]).forEach(c=>{const x=map.get(String(c.id||c.name));x.after=Number(c.value||0);x.name=c.name||x.name;x.hasAfter=true;});
+ if(!map.size)return '<p class="muted">Rapoartele selectate nu conțin distribuția vânzărilor pe canale.</p>';
+ const rows=[...map.values()].map(x=>{
+  const shareA=Number(a.sales)>0?x.before/Number(a.sales)*100:0;
+  const shareB=Number(b.sales)>0?x.after/Number(b.sales)*100:0;
+  return `<tr><td>${esc(x.name)}</td><td>${money(x.before)}</td><td>${money(x.after)}</td><td>${signed(x.after-x.before)} lei</td><td>${fmtPct(shareA)} → ${fmtPct(shareB)}</td><td>${signed(shareB-shareA)} pp</td></tr>`;
+ }).join('');
+ return `<div class="table-wrap"><table><thead><tr><th>Canal</th><th>Referință</th><th>Analizată</th><th>Diferență</th><th>Pondere din vânzări</th><th>Diferență pondere</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 
- if(laborDelta>=2) alert('error','Labor Cost s-a deteriorat','Labor Cost a crescut cu '+laborDelta.toFixed(2)+' puncte procentuale.','Orele lucrate, orele suplimentare, structura turelor și volumul vânzărilor.','Compară planificarea cu traficul pe intervale și identifică perioadele cu personal supradimensionat sau insuficient.','Labor Cost, ore lucrate și vânzări pe oră');
- else if(laborDelta>=1) alert('warn','Labor Cost necesită atenție','Labor Cost a crescut cu '+laborDelta.toFixed(2)+' puncte procentuale.','Programul echipei și orele suplimentare.','Corelează numărul de angajați din tură cu volumul comenzilor.','Labor Cost și vânzări pe oră lucrată');
- else if(laborDelta<=-1) favorable.push('Labor Cost s-a îmbunătățit cu '+Math.abs(laborDelta).toFixed(2)+' puncte procentuale. Verifică dacă personalul a rămas suficient pentru servire.');
- else watch.push('Labor Cost: urmărește costul personalului raportat la vânzări și orele lucrate.');
+function buildManagerialAnalysis(a,b,m){
+ const salesDelta=Number(b.sales||0)-Number(a.sales||0);
+ const ordersDelta=Number(b.orders||0)-Number(a.orders||0);
+ const avgDelta=m.averageB-m.averageA;
+ const foodAmountDelta=Number(b.food||0)-Number(a.food||0);
+ const laborAmountDelta=Number(b.labor||0)-Number(a.labor||0);
+ const expenseDelta=Number(b.expenses||0)-Number(a.expenses||0);
+ const wasteDelta=Number(b.waste||0)-Number(a.waste||0);
+ const foodPp=m.foodB-m.foodA;
+ const laborPp=m.laborB-m.laborA;
+ const resultDelta=m.resultB-m.resultA;
+ const alerts=[];
+ const favorable=[];
+ const watch=[];
+ const add=(level,title,what,verify,action,kpi)=>alerts.push({level,title,what,verify,action,kpi});
+ const salesPct=relativeChange(a.sales,b.sales);
+ const ordersPct=relativeChange(a.orders,b.orders);
+ const avgPct=relativeChange(m.averageA,m.averageB);
 
- if(resultDelta<0) alert(Math.abs(resultDelta)>1000?'error':'warn','Rezultatul operațional a scăzut','Rezultatul estimativ este mai mic cu '+money(Math.abs(resultDelta))+'.','Vânzările, materiile prime, costul personalului și celelalte cheltuieli.','Prioritizează componenta cu cea mai mare variație și verifică documentele. Pierderile sunt afișate separat și nu se scad din nou.','Rezultat operațional și cheltuieli pe categorii');
- else if(resultDelta>0) favorable.push('Rezultatul operațional estimativ a crescut cu '+money(resultDelta)+'. Verifică dacă evoluția este susținută de vânzări și controlul costurilor.');
- else watch.push('Rezultat operațional: urmărește evoluția și structura cheltuielilor.');
+ if(a.sales>0&&salesDelta/a.sales<=-0.05)
+  add('high','Vânzările nete au scăzut',`Scădere de ${money(Math.abs(salesDelta))} (${salesPct}). Aceasta reduce direct veniturile zilei analizate.`,`Traficul pe intervale orare, programul, disponibilitatea produselor, promoțiile, comenzile anulate și eventualele întreruperi.`,`Compară vânzările pe ore și pe canale. Identifică intervalul cu cea mai mare pierdere și verifică lipsurile de produse sau blocajele de servire.`,`Vânzări pe oră, canal și produs`);
+ else if(salesDelta>0) favorable.push(`Vânzările au crescut cu ${money(salesDelta)} (${salesPct}). Identifică intervalele și canalele care au contribuit și verifică dacă evoluția se menține.`);
+ else watch.push('Urmărește vânzările zilnic și compară zile similare ale săptămânii.');
 
- getChannels().forEach(c=>{
-  const av=(a.channels||[]).find(x=>x.id===c.id)?.value,bv=(b.channels||[]).find(x=>x.id===c.id)?.value;
-  if(av===undefined&&bv===undefined)return;
-  const before=Number(av||0),after=Number(bv||0),change=pct(before,after);
-  if(change!==null&&change<=-10&&(before-after)>=100)
-   alert('warn','Scădere pe canalul '+c.name,'Vânzările canalului au scăzut cu '+Math.abs(change).toFixed(1)+'%.','Disponibilitatea canalului, comenzile respinse, timpii de preparare și eventualele probleme tehnice.','Verifică rapoartele platformei sau registrul comenzilor și discută cu responsabilul de canal.','Vânzări și comenzi pe canalul '+c.name);
+ if(a.orders>0&&ordersDelta/a.orders<=-0.05)
+  add('high','Numărul de bonuri / comenzi a scăzut',`S-au înregistrat cu ${fmtNumber(Math.abs(ordersDelta))} bonuri mai puțin (${ordersPct}). Indică o scădere a volumului de tranzacții.`,`Traficul, comenzile anulate sau respinse, disponibilitatea canalelor și timpul de servire.`,`Verifică numărul de bonuri pe interval orar și comenzile anulate. Discută cu responsabilul de tură despre intervalele slabe.`,`Bonuri pe oră, anulări și comenzi respinse`);
+ else if(ordersDelta>0) favorable.push(`Numărul de bonuri a crescut cu ${fmtNumber(ordersDelta)} (${ordersPct}). Verifică dacă echipa și timpii de servire au susținut volumul.`);
+ else watch.push('Monitorizează numărul de bonuri și comenzile anulate.');
+
+ if(m.averageA>0&&avgDelta/m.averageA<=-0.05)
+  add('medium','Bonul mediu a scăzut',`Bonul mediu s-a redus cu ${money(Math.abs(avgDelta))} (${avgPct}). Venitul per tranzacție este mai mic.`,`Mixul de produse, cantitățile per comandă, vânzările complementare, promoțiile și diferențele dintre canale.`,`Analizează produsele comandate împreună și instruiește echipa să recomande produse complementare potrivite, fără presiune asupra clientului.`,`Bon mediu și produse per bon`);
+ else if(avgDelta>0) favorable.push(`Bonul mediu a crescut cu ${money(avgDelta)} (${avgPct}). Identifică produsele și combinațiile care au contribuit.`);
+ else watch.push('Urmărește bonul mediu și structura produselor comandate.');
+
+ if(foodPp>=2)
+  add('high','Food Cost s-a deteriorat semnificativ',`Food Cost a crescut de la ${fmtPct(m.foodA)} la ${fmtPct(m.foodB)}, adică +${fmtNumber(foodPp)} pp.`,`Prețurile de achiziție, rețetele, gramajele, porționarea, consumul real, retururile și pierderile.`,`Verifică întâi facturile și prețurile de achiziție, apoi gramajele și porționarea produselor cu rulaj mare. Compară consumul teoretic cu cel real înainte de a schimba rețetele.`,`Food Cost pe produs, rețetar și consum teoretic versus real`);
+ else if(foodPp>=1)
+  add('medium','Food Cost necesită atenție',`Food Cost a crescut cu ${fmtNumber(foodPp)} pp, de la ${fmtPct(m.foodA)} la ${fmtPct(m.foodB)}.`,`Prețurile de achiziție, gramajele, porționarea și pierderile raportate.`,`Controlează prin sondaj produsele cu rulaj mare și verifică documentele de recepție.`,`Food Cost și pierderi pe produs`);
+ else if(foodPp<=-1) favorable.push(`Food Cost s-a îmbunătățit cu ${fmtNumber(Math.abs(foodPp))} pp. Verifică dacă reducerea provine din control mai bun al consumului și dacă standardele de calitate au fost menținute.`);
+ else watch.push('Compară Food Cost cu ținta stabilită de restaurant și urmărește abaterile pe produs.');
+
+ if(laborPp>=2)
+  add('high','Labor Cost s-a deteriorat semnificativ',`Labor Cost a crescut de la ${fmtPct(m.laborA)} la ${fmtPct(m.laborB)}, adică +${fmtNumber(laborPp)} pp.`,`Orele lucrate, orele suplimentare, structura turelor, absențele și volumul vânzărilor.`,`Compară programul echipei cu traficul pe intervale. Identifică perioadele cu personal supradimensionat sau insuficient; nu reduce personalul fără să verifici impactul asupra servirii.`,`Labor Cost, ore lucrate și vânzări pe oră lucrată`);
+ else if(laborPp>=1)
+  add('medium','Labor Cost necesită atenție',`Labor Cost a crescut cu ${fmtNumber(laborPp)} pp, de la ${fmtPct(m.laborA)} la ${fmtPct(m.laborB)}.`,`Programul echipei, orele suplimentare și volumul de comenzi.`,`Corelează numărul de angajați din tură cu volumul comenzilor și verifică orele suplimentare.`,`Labor Cost și vânzări pe oră lucrată`);
+ else if(laborPp<=-1) favorable.push(`Labor Cost s-a îmbunătățit cu ${fmtNumber(Math.abs(laborPp))} pp. Verifică dacă personalul a rămas suficient pentru servire.`);
+ else watch.push('Urmărește Labor Cost împreună cu orele lucrate și volumul comenzilor.');
+
+ if(wasteDelta>Math.max(100,Number(a.waste||0)*0.1))
+  add('high','Pierderile raportate au crescut',`Pierderile au crescut cu ${money(wasteDelta)}, de la ${money(a.waste)} la ${money(b.waste)}.`,`Produsele expirate, erorile de preparare, retururile, depozitarea și modul de înregistrare a pierderilor.`,`Identifică primele trei produse sau cauze care generează pierderi și stabilește o măsură pentru fiecare. Înregistrează pierderile pe motiv, nu doar ca total.`,`Pierderi pe produs și motiv`);
+ else if(wasteDelta>0) watch.push(`Pierderile au crescut cu ${money(wasteDelta)}. Verifică motivele și produsele implicate.`);
+ else if(wasteDelta<0) favorable.push(`Pierderile raportate s-au redus cu ${money(Math.abs(wasteDelta))}. Verifică dacă toate pierderile au fost înregistrate corect.`);
+
+ if(resultDelta<0)
+  add(Math.abs(resultDelta)>=1000?'high':'medium','Rezultatul operațional estimativ a scăzut',`Rezultatul estimativ s-a redus cu ${money(Math.abs(resultDelta))}, de la ${money(m.resultA)} la ${money(m.resultB)}.`,`Variația vânzărilor, costul materiilor prime, costul personalului și celelalte cheltuieli.`,`Prioritizează factorul cu cel mai mare impact negativ din descompunerea de mai jos. Verifică documentele și valorile înainte de a decide măsuri. Pierderile sunt raportate separat și nu se scad din nou.`,`Rezultat operațional și variația fiecărei categorii`);
+ else if(resultDelta>0) favorable.push(`Rezultatul operațional estimativ a crescut cu ${money(resultDelta)}. Verifică dacă îmbunătățirea este susținută de vânzări și controlul costurilor.`);
+ else watch.push('Urmărește rezultatul operațional și structura cheltuielilor.');
+
+ const channels=new Map();
+ [...(a.channels||[]),...(b.channels||[])].forEach(c=>{const key=String(c.id||c.name);if(!channels.has(key))channels.set(key,{name:c.name||key,before:0,after:0});});
+ (a.channels||[]).forEach(c=>channels.get(String(c.id||c.name)).before=Number(c.value||0));
+ (b.channels||[]).forEach(c=>channels.get(String(c.id||c.name)).after=Number(c.value||0));
+ channels.forEach(c=>{
+  const change=c.after-c.before;
+  if(c.before>0&&change/c.before<=-0.1&&Math.abs(change)>=100)
+   add('medium',`Scădere pe canalul ${c.name}`,`Vânzările canalului au scăzut cu ${money(Math.abs(change))} (${relativeChange(c.before,c.after)}).`,`Disponibilitatea canalului, comenzile respinse, timpii de preparare și eventualele probleme tehnice.`,`Verifică raportul platformei sau registrul comenzilor și discută cu responsabilul de canal.`,`Vânzări și comenzi pe canalul ${c.name}`);
  });
 
- const labels={error:'Prioritate ridicată',warn:'De verificat'};
- const alertsHtml=alerts.length?alerts.map((x,i)=>`<div class="status ${x.level}"><strong>${i+1}. ${labels[x.level]}: ${esc(x.title)}</strong><p><strong>Ce indică:</strong> ${esc(x.meaning)}</p><p><strong>Ce trebuie verificat:</strong> ${esc(x.verify)}</p><p><strong>Ce ar trebui făcut:</strong> ${esc(x.action)}</p><p><strong>De urmărit:</strong> ${esc(x.next)}</p></div>`).join(''):'<div class="status ok">Nu au fost identificate abateri semnificative după pragurile orientative folosite. Continuă monitorizarea.</div>';
- const favorableHtml=favorable.length?`<div class="panel"><h3>Evoluții favorabile</h3><ul>${favorable.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
- const watchHtml=`<div class="panel"><h3>Ce trebuie urmărit în continuare</h3><ul>${watch.concat(alerts.map(x=>x.next)).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Pragurile sunt orientative. Compară zile similare și stabilește ținte proprii pentru restaurant.</p></div>`;
- const obs=(b.observations||'').trim();
- const obsHtml=obs?`<div class="panel"><h3>Observațiile înregistrate pentru ziua analizată</h3><p>${esc(obs)}</p><p class="hint">Corelează observațiile cu abaterile; ele nu dovedesc singure cauza variațiilor.</p></div>`:'';
- return `<hr><h3>Analiză managerială și recomandări</h3><p class="muted">Interpretare automată pe baza diferențelor dintre rapoarte. Cauzele sunt ipoteze de verificat, nu concluzii certe.</p><h3>Alerte și acțiuni recomandate</h3>${alertsHtml}${favorableHtml}${watchHtml}${obsHtml}<div class="notice"><strong>Notă:</strong> analiza folosește reguli și datele introduse. Nu este încă o integrare cu un model AI și nu înlocuiește verificarea managerului.</div>`;
-}
+ const impact=[
+  {name:'Variația vânzărilor',value:salesDelta},
+  {name:'Variația costului materiilor prime',value:-foodAmountDelta},
+  {name:'Variația costului personalului',value:-laborAmountDelta},
+  {name:'Variația altor cheltuieli',value:-expenseDelta}
+ ].sort((x,y)=>x.value-y.value);
+ const impactRows=impact.map(x=>`<tr><td>${esc(x.name)}</td><td class="${x.value<0?'comparison-bad':'comparison-good'}"><strong>${signed(x.value)} lei</strong></td><td>${x.value<0?'A redus rezultatul estimativ':'A susținut rezultatul estimativ'}</td></tr>`).join('');
 
+ const priorityOrder={high:0,medium:1,low:2};
+ alerts.sort((x,y)=>priorityOrder[x.level]-priorityOrder[y.level]);
+ const alertHtml=alerts.length?alerts.map((x,i)=>`<div class="status ${x.level==='high'?'error':x.level==='medium'?'warn':'ok'}">
+  <strong>${i+1}. ${x.level==='high'?'Prioritate ridicată':'De verificat'} · ${esc(x.title)}</strong>
+  <p><strong>Ce indică:</strong> ${esc(x.what)}</p>
+  <p><strong>Ce trebuie verificat:</strong> ${esc(x.verify)}</p>
+  <p><strong>Măsura recomandată:</strong> ${esc(x.action)}</p>
+  <p class="hint"><strong>Indicator de control:</strong> ${esc(x.kpi)}</p>
+ </div>`).join(''):'<div class="status ok">Nu au fost identificate deteriorări majore pe baza pragurilor orientative. Continuă monitorizarea indicatorilor.</div>';
+
+ const actionHtml=alerts.length?`<div class="table-wrap"><table><thead><tr><th>Prioritate</th><th>Acțiune pentru următoarea zi / tură</th><th>Responsabil orientativ</th><th>Verificare</th></tr></thead><tbody>${alerts.map(x=>`<tr><td><strong>${x.level==='high'?'Ridicată':'Medie'}</strong></td><td>${esc(x.action)}</td><td>Manager / responsabil de tură</td><td>${esc(x.kpi)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu sunt necesare acțiuni corective prioritare pe baza indicatorilor comparați. Menține monitorizarea zilnică.</p>';
+
+ const obs=(b.observations||'').trim();
+ const obsHtml=obs?`<div class="panel"><h3>Observațiile zilei analizate</h3><p>${esc(obs)}</p><p class="hint">Corelează observațiile cu abaterile. Ele oferă context, dar nu dovedesc singure cauza variațiilor.</p></div>`:'';
+
+ return `<div class="panel">
+  <h3>Analiză managerială și interpretare</h3>
+  <p class="muted">Analiza separă diferențele calculate de cauzele posibile. Cauzele sunt ipoteze de verificat, nu concluzii certe.</p>
+  <h3>Impactul asupra rezultatului operațional</h3>
+  <p class="hint">Descompunere în lei: arată cum au contribuit variația vânzărilor și variația fiecărei categorii de cost la schimbarea rezultatului estimativ.</p>
+  <div class="table-wrap"><table><thead><tr><th>Componentă</th><th>Contribuție</th><th>Interpretare</th></tr></thead><tbody>${impactRows}</tbody></table></div>
+  <p><strong>Variația totală a rezultatului:</strong> <span class="${resultDelta<0?'comparison-bad':'comparison-good'}"><strong>${signed(resultDelta)} lei</strong></span></p>
+  <hr><h3>Alerte manageriale și recomandări</h3>
+  ${alertHtml}
+  ${favorable.length?`<h3>Evoluții favorabile</h3><ul>${favorable.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${watch.length?`<h3>Ce trebuie urmărit</h3><ul>${watch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <hr><h3>Plan de acțiune pentru următoarea zi</h3>
+  <p class="muted">Acțiunile sunt prioritizate după gravitatea abaterilor. Responsabilul și verificarea trebuie confirmate de managerul unității.</p>
+  ${actionHtml}
+  ${obsHtml}
+  <div class="notice"><strong>Notă:</strong> analiza este generată automat prin reguli și calcule locale pe baza datelor introduse. Nu este încă o integrare cu un model AI extern și nu înlocuiește verificarea managerului.</div>
+ </div>`;
+}
 function renderSummaries(){
  const r=getReports().sort((a,b)=>b.date.localeCompare(a.date))[0];if(!r)return;
  document.getElementById('financialSummary').innerHTML=`<div class="kpi-line"><span>Vânzări nete</span><strong>${money(r.sales)}</strong></div><div class="kpi-line"><span>Cost materii prime</span><strong>${money(r.food)}</strong></div><div class="kpi-line"><span>Cost personal</span><strong>${money(r.labor)}</strong></div><div class="kpi-line"><span>Alte cheltuieli</span><strong>${money(r.expenses)}</strong></div><div class="kpi-line"><span>Rezultat operațional estimativ</span><strong>${money(r.operatingResult)}</strong></div><p class="hint">Ultimul raport: ${esc(r.date)}. Estimare managerială, nu raport contabil.</p>`;
- document.getElementById('salesSummary').innerHTML=(r.channels||[]).length?r.channels.map(c=>`<div class="kpi-line"><span>${esc(c.name)}</span><strong>${money(c.value)} · ${r.sales?(c.value/r.sales*100).toFixed(1):'0.0'}%</strong></div>`).join(''):'<p class="muted">Raportul selectat nu conține distribuția pe canale.</p>';
+ document.getElementById('salesSummary').innerHTML=(r.channels||[]).length?r.channels.map(c=>`<div class="kpi-line"><span>${esc(c.name)}</span><strong>${money(c.value)} · ${fmtPct(r.sales?(c.value/r.sales*100):0)}</strong></div>`).join(''):'<p class="muted">Raportul selectat nu conține distribuția pe canale.</p>';
 }
-document.getElementById('reportDate').value=new Date().toLocaleDateString('en-CA');
+document.getElementById('reportDate').value=localDate();
 renderChannelInputs();renderChannelSettings();renderHistory();loadCompareDates();renderSummaries();
 </script>
 </body></html>
