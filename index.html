@@ -536,6 +536,7 @@ function compareReports() {
   const date1 = document.getElementById('compareDate1').value;
   const date2 = document.getElementById('compareDate2').value;
   const result = document.getElementById('comparisonResult');
+  const alertsBox = document.getElementById('managerAlerts');
 
   const a = reports.find(r => r.date === date1);
   const b = reports.find(r => r.date === date2);
@@ -550,50 +551,198 @@ function compareReports() {
     return;
   }
 
-  const difference = (newValue, oldValue) => {
-    const value = newValue - oldValue;
-    return (value > 0 ? '+' : '') + value.toFixed(2);
+  const number = value => Number(value || 0).toLocaleString('ro-RO', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+
+  const money = value => number(value) + ' lei';
+
+  const signed = value =>
+    (value > 0 ? '+' : '') + number(value);
+
+  const percentChange = (current, previous) => {
+    if (previous === 0) return 'nu poate fi calculată';
+    return signed((current - previous) / Math.abs(previous) * 100) + '%';
   };
 
   const averageA = a.orders > 0 ? a.sales / a.orders : 0;
   const averageB = b.orders > 0 ? b.sales / b.orders : 0;
 
-  result.innerHTML = `
-    <h4>Rezultatul comparației</h4>
-    <p>Vânzări: ${difference(b.sales, a.sales)} lei</p>
-    <p>Bonuri: ${difference(b.orders, a.orders)}</p>
-    <p>Bon mediu: ${difference(averageB, averageA)} lei</p>
-    <p>Food Cost: ${difference(b.foodPercent, a.foodPercent)} puncte procentuale</p>
-    <p>Labor Cost: ${difference(b.laborPercent, a.laborPercent)} puncte procentuale</p>
-    <p>Rezultat operațional: ${difference(b.operatingResult, a.operatingResult)} lei</p>
-    <p>Comparație: ${date1} față de ${date2}</p>
-  `;
-    // ANALIZA AUTOMATA A ALERTELOR
+  const salesDiff = b.sales - a.sales;
+  const ordersDiff = b.orders - a.orders;
+  const averageDiff = averageB - averageA;
+  const foodDiff = b.foodPercent - a.foodPercent;
+  const laborDiff = b.laborPercent - a.laborPercent;
+  const wasteDiff = Number(b.waste || 0) - Number(a.waste || 0);
+  const resultDiff = b.operatingResult - a.operatingResult;
 
   const alerts = [];
+  const recommendations = [];
 
-  if (b.sales < a.sales) {
-    alerts.push('Atenție: vânzările au scăzut.');
+  if (salesDiff < 0) {
+    alerts.push('Vânzările au scăzut cu ' + money(Math.abs(salesDiff)) +
+      ' (' + percentChange(b.sales, a.sales) + ').');
+
+    recommendations.push(
+      'Analizează traficul de clienți, intervalele cu vânzări reduse, disponibilitatea produselor și promoțiile active.'
+    );
+  } else if (salesDiff > 0) {
+    alerts.push('Vânzările au crescut cu ' + money(salesDiff) +
+      ' (' + percentChange(b.sales, a.sales) + ').');
   }
 
-  if (b.foodPercent > a.foodPercent) {
-    alerts.push('Atenție: Food Cost a crescut.');
+  if (ordersDiff < 0) {
+    alerts.push('Numărul de bonuri a scăzut cu ' +
+      number(Math.abs(ordersDiff)) + '.');
+
+    recommendations.push(
+      'Verifică numărul de clienți și evoluția comenzilor pe intervale orare.'
+    );
   }
 
-  if (b.laborPercent > a.laborPercent) {
-    alerts.push('Atenție: Labor Cost a crescut.');
+  if (averageDiff < 0) {
+    alerts.push('Bonul mediu a scăzut cu ' + money(Math.abs(averageDiff)) + '.');
+
+    recommendations.push(
+      'Analizează structura comenzilor și posibilitatea de recomandare a produselor complementare.'
+    );
   }
 
-  if (b.operatingResult < a.operatingResult) {
-    alerts.push('Atenție: rezultatul operațional a scăzut.');
+  if (foodDiff > 0) {
+    alerts.push('Food Cost a crescut cu ' + number(foodDiff) +
+      ' puncte procentuale.');
+
+    recommendations.push(
+      'Verifică rețetele, gramajele, porționarea, prețurile de achiziție și consumurile înregistrate.'
+    );
   }
+
+  if (laborDiff > 0) {
+    alerts.push('Labor Cost a crescut cu ' + number(laborDiff) +
+      ' puncte procentuale.');
+
+    recommendations.push(
+      'Compară orele lucrate, programarea personalului și volumul de activitate.'
+    );
+  }
+
+  if (wasteDiff > 0) {
+    alerts.push('Pierderile au crescut cu ' + money(wasteDiff) + '.');
+
+    recommendations.push(
+      'Identifică produsele și procesele care generează pierderi și verifică metodele de depozitare și preparare.'
+    );
+  }
+
+  if (resultDiff < 0) {
+    alerts.push('Rezultatul operațional estimativ a scăzut cu ' +
+      money(Math.abs(resultDiff)) + '.');
+
+    recommendations.push(
+      'Verifică împreună evoluția vânzărilor, costurilor și cheltuielilor operaționale.'
+    );
+  }
+
+  const metric = (label, oldValue, newValue, diff, unit, explanation) => `
+    <div class="panel">
+      <h4>${label}</h4>
+      <p>Ziua de referință: <strong>${oldValue}${unit}</strong></p>
+      <p>Ziua analizată: <strong>${newValue}${unit}</strong></p>
+      <p>Diferență: <strong>${signed(diff)}${unit}</strong></p>
+      <p>${explanation}</p>
+    </div>
+  `;
+
+  result.innerHTML = `
+    <h3>Analiză comparativă managerială</h3>
+    <p>Ziua de referință: <strong>${date1}</strong></p>
+    <p>Ziua analizată: <strong>${date2}</strong></p>
+
+    ${metric(
+      'Vânzări nete',
+      money(a.sales),
+      money(b.sales),
+      salesDiff,
+      ' lei',
+      'Evoluție relativă: ' + percentChange(b.sales, a.sales) +
+      '. Această variație arată schimbarea încasărilor nete față de ziua de referință.'
+    )}
+
+    ${metric(
+      'Număr bonuri',
+      number(a.orders),
+      number(b.orders),
+      ordersDiff,
+      '',
+      'Indică evoluția numărului de tranzacții înregistrate.'
+    )}
+
+    ${metric(
+      'Bon mediu',
+      money(averageA),
+      money(averageB),
+      averageDiff,
+      ' lei',
+      'Arată valoarea medie a unei tranzacții. O scădere poate indica modificări în structura comenzilor.'
+    )}
+
+    ${metric(
+      'Food Cost',
+      number(a.foodPercent),
+      number(b.foodPercent),
+      foodDiff,
+      '%',
+      'Diferența este exprimată în puncte procentuale și arată modificarea ponderii costului materiilor prime în vânzări.'
+    )}
+
+    ${metric(
+      'Labor Cost',
+      number(a.laborPercent),
+      number(b.laborPercent),
+      laborDiff,
+      '%',
+      'Diferența este exprimată în puncte procentuale și arată modificarea ponderii costului personalului în vânzări.'
+    )}
+
+    ${metric(
+      'Pierderi',
+      money(a.waste),
+      money(b.waste),
+      wasteDiff,
+      ' lei',
+      'Arată diferența dintre pierderile raportate în cele două zile.'
+    )}
+
+    ${metric(
+      'Rezultat operațional estimativ',
+      money(a.operatingResult),
+      money(b.operatingResult),
+      resultDiff,
+      ' lei',
+      'Calculat ca vânzări minus cost materii prime, cost personal și alte cheltuieli operaționale. Nu reprezintă profit contabil.'
+    )}
+  `;
 
   if (alerts.length === 0) {
-    alerts.push('Nu au fost identificate deteriorări ale indicatorilor comparați.');
+    alerts.push('Nu au fost identificate deteriorări ale indicatorilor analizați.');
   }
 
-  document.getElementById('managerAlerts').innerHTML =
-    alerts.map(alert => `<p>⚠️ ${alert}</p>`).join('');
+  alertsBox.innerHTML = `
+    <h3>Constatări manageriale</h3>
+    ${alerts.map(item => `<p>• ${item}</p>`).join('')}
+
+    <h3>Recomandări de acțiune</h3>
+    ${
+      recommendations.length
+        ? recommendations.map((item, index) =>
+            `<p><strong>${index + 1}.</strong> ${item}</p>`
+          ).join('')
+        : '<p>Continuă monitorizarea indicatorilor și menține practicile care au generat rezultatele favorabile.</p>'
+    }
+
+    <p><em>Notă: recomandările indică verificări necesare. Cauzele exacte trebuie confirmate prin date operaționale.</em></p>
+  `;
 }
 
 loadCompareDates();
