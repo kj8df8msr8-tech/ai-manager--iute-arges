@@ -39,6 +39,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .analysis-note{font-size:12px;color:var(--muted)}
 
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.food-item-row{display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(90px,.8fr) minmax(85px,.7fr) minmax(150px,1.2fr) minmax(140px,1.1fr);gap:9px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.food-small-btn{border:0;border-radius:8px;padding:10px 12px;background:#f1f3f7;color:#475569;cursor:pointer}
+.food-tag{display:inline-block;padding:4px 8px;border-radius:7px;background:#eef4ff;color:#31548d;font-size:12px;margin:2px}
+.food-stat{background:#fbfcff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+@media(max-width:780px){.food-item-row{grid-template-columns:1fr 1fr}.food-item-row .food-remove{grid-column:2}}
+
 @media(max-width:780px){.layout{display:block}nav{width:100%;display:flex;overflow-x:auto;gap:5px;padding:8px}nav .nav-label{display:none}nav button{white-space:nowrap;width:auto;min-width:max-content;margin:0}main{padding:16px}.field-grid{grid-template-columns:1fr}header{padding:18px}}
 </style>
 </head>
@@ -99,7 +105,63 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div class="panel"><p>Analiza vânzărilor pe canale și evidența TVA sunt calculate din rapoartele zilnice. Sumele pe cote sunt înregistrate cu TVA inclus, iar canalele și indicatorii manageriali folosesc vânzările fără TVA.</p><div id="salesSummary"></div></div>
 <div class="panel"><h3>Centralizator TVA · ultimul raport</h3><div id="salesVatSummary"><p class="muted">Salvează un raport cu distribuția vânzărilor pe cote TVA pentru a vedea centralizatorul.</p></div></div>
 </section>
-<section id="food" class="page"><h2>Food Cost Controller</h2><div class="panel"><p>Monitorizarea costului materiilor prime și a pierderilor. În etapa următoare vom adăuga rețete, costuri standard și abateri teoretic–real.</p></div></section>
+<section id="food" class="page">
+<h2>Food Cost Controller</h2>
+<p class="muted">Materii prime, randamente tehnologice, rețete permanente și calculator rapid pentru preparate temporare.</p>
+<div class="notice">Costurile sunt estimate pe baza prețurilor introduse în catalog. În această etapă prețurile se introduc manual; importul automat din facturi va fi conectat ulterior. Pentru calcule corecte, folosește prețul de achiziție fără TVA deductibilă, dacă restaurantul are drept de deducere.</div>
+<div class="panel">
+<h3>1. Catalog materii prime și prețuri</h3>
+<p class="hint">Adaugă fiecare ingredient o singură dată. Prețul total și cantitatea cumpărată determină automat costul pe kg, litru sau bucată.</p>
+<div class="field-grid">
+<div><label for="foodIngredientName">Denumire materie primă</label><input id="foodIngredientName" maxlength="80" placeholder="Ex. Cartofi albi"></div>
+<div><label for="foodIngredientSupplier">Furnizor (opțional)</label><input id="foodIngredientSupplier" maxlength="80" placeholder="Denumire furnizor"></div>
+<div><label for="foodIngredientUnit">Unitate de bază</label><select id="foodIngredientUnit"><option value="kg">kg</option><option value="l">litru</option><option value="buc">bucată</option></select></div>
+<div><label for="foodIngredientPackQty">Cantitate cumpărată</label><input id="foodIngredientPackQty" type="number" min="0.0001" step="0.0001" placeholder="Ex. 10"></div>
+<div><label for="foodIngredientPackPrice">Preț total achiziție (lei)</label><input id="foodIngredientPackPrice" type="number" min="0" step="0.01" placeholder="Ex. 45"></div>
+<div><label for="foodIngredientDate">Data prețului</label><input id="foodIngredientDate" type="date"></div>
+</div>
+<div class="actions"><button class="btn" type="button" onclick="saveFoodIngredient()">Adaugă / actualizează materia primă</button></div>
+<div id="foodIngredientMessage" aria-live="polite"></div>
+<div id="foodIngredientList"></div>
+</div>
+<div class="panel">
+<h3>2. Randament și pierderi tehnologice</h3>
+<p class="hint">Înregistrează separat decongelarea, curățarea și prepararea termică. Introdu greutatea inițială și greutatea utilizabilă după etapă. Aplicația calculează randamentul, pierderea și costul efectiv pe kg/l/buc utilizabilă.</p>
+<div class="field-grid">
+<div><label for="foodYieldIngredient">Materie primă</label><select id="foodYieldIngredient"></select></div>
+<div><label for="foodYieldStage">Etapă tehnologică</label><select id="foodYieldStage"><option value="Decongelare">Decongelare</option><option value="Curățare / fasonare">Curățare / fasonare</option><option value="Preparare termică">Preparare termică</option><option value="Altă pierdere tehnologică">Altă pierdere tehnologică</option></select></div>
+<div><label for="foodYieldInput">Greutate / cantitate inițială (unitatea materiei prime)</label><input id="foodYieldInput" type="number" min="0.0001" step="0.0001" placeholder="Ex. 10"></div>
+<div><label for="foodYieldOutput">Greutate / cantitate utilizabilă după etapă</label><input id="foodYieldOutput" type="number" min="0" step="0.0001" placeholder="Ex. 8.5"></div>
+<div><label for="foodYieldDate">Data testului</label><input id="foodYieldDate" type="date"></div>
+<div><label for="foodYieldNotes">Observații (opțional)</label><input id="foodYieldNotes" maxlength="160" placeholder="Ex. lot congelat, pulpă de vită"></div>
+</div>
+<div id="foodYieldPreview" class="notice">Selectează materia primă și introdu cantitățile pentru a calcula randamentul.</div>
+<div class="actions"><button class="btn" type="button" onclick="saveFoodYield()">Salvează testul de randament</button></div>
+<div id="foodYieldMessage" aria-live="polite"></div>
+<div id="foodYieldList"></div>
+</div>
+<div class="panel">
+<h3>3. Calculator rapid Food Cost · preparate temporare</h3>
+<p class="hint">Adaugă doar ingredientele și cantitățile necesare. Nu este obligatoriu ca preparatul să existe în meniu sau în rețetar. Poți salva rezultatul ca rețetă permanentă dacă decizi să îl păstrezi.</p>
+<div class="field-grid">
+<div><label for="foodQuickName">Denumire preparat (opțional)</label><input id="foodQuickName" maxlength="100" placeholder="Ex. Cartofi cu carne la tigaie"></div>
+<div><label for="foodQuickSalePrice">Preț de vânzare fără TVA (lei) · opțional</label><input id="foodQuickSalePrice" type="number" min="0" step="0.01" placeholder="Ex. 35"></div>
+<div><label for="foodQuickTarget">Food Cost țintă (%)</label><input id="foodQuickTarget" type="number" min="1" max="100" step="0.1" value="30"></div>
+</div>
+<div id="foodQuickRows"></div>
+<div class="actions"><button class="btn secondary" type="button" onclick="addFoodQuickRow()">+ Adaugă ingredient</button><button class="btn" type="button" onclick="calculateFoodQuick()">Calculează Food Cost</button></div>
+<div id="foodQuickResult" aria-live="polite"></div>
+</div>
+<div class="panel">
+<h3>4. Rețete permanente și cost standard</h3>
+<p class="hint">Rețetele salvate din calculatorul rapid apar aici. Costul este recalculat folosind prețurile și randamentele curente din catalog; istoricul prețurilor va fi dezvoltat în etapa de aprovizionare.</p>
+<div id="foodRecipeList"><p class="muted">Nu există încă rețete salvate.</p></div>
+</div>
+<div class="panel">
+<h3>5. Analiză managerială Food Cost</h3>
+<div id="foodManagerial"><p class="muted">Adaugă materii prime și înregistrează randamente sau calculează un preparat pentru a genera analiza.</p></div>
+</div>
+</section>
 <section id="labor" class="page"><h2>Labor Cost Controller</h2><div class="panel"><p>Monitorizarea costului personalului. În etapa următoare vom adăuga ore lucrate, productivitate și planificarea turelor.</p></div></section>
 <section id="inventory" class="page"><h2>Stocuri & aprovizionare</h2><div class="panel"><p>Modul în pregătire: inventar, furnizori, achiziții și alerte pentru stocuri critice.</p></div></section>
 <section id="waste" class="page"><h2>Managementul pierderilor</h2><div class="panel"><p>Pierderile raportate sunt păstrate separat în raport și nu sunt scăzute a doua oară din rezultatul operațional.</p></div></section>
@@ -114,6 +176,9 @@ const REPORTS_KEY='restopilot_reports';
 const CHANNELS_KEY='restopilot_sales_channels';
 const FINANCIAL_THRESHOLDS_KEY='restopilot_financial_thresholds';
 const VAT_RATES_KEY='restopilot_vat_rates';
+const FOOD_INGREDIENTS_KEY='restopilot_food_ingredients';
+const FOOD_YIELDS_KEY='restopilot_food_yields';
+const FOOD_RECIPES_KEY='restopilot_food_recipes';
 const DEFAULT_VAT_RATES=[
  {id:'vat-11-20250801',rate:11,validFrom:'2025-08-01',validTo:'',label:'Cotă redusă'},
  {id:'vat-21-20250801',rate:21,validFrom:'2025-08-01',validTo:'',label:'Cotă standard'}
@@ -456,9 +521,52 @@ function renderSummaries(){
  const vatBox=document.getElementById('salesVatSummary');
  vatBox.innerHTML=(r.vatBreakdown||[]).length?`<div class="kpi-line"><span>Vânzări cu TVA inclus</span><strong>${money(r.vatGrossTotal)}</strong></div><div class="kpi-line"><span>Vânzări fără TVA</span><strong>${money(r.vatNetTotal??sales)}</strong></div>${r.vatBreakdown.map(v=>`<div class="kpi-line"><span>Bază fără TVA · ${fmtNumber(v.rate)}%</span><strong>${money(v.net)}</strong></div><div class="kpi-line"><span>TVA colectată · ${fmtNumber(v.rate)}%</span><strong>${money(v.vat)}</strong></div>`).join('')}<div class="kpi-line"><strong>Total TVA colectată</strong><strong>${money(r.vatTotal)}</strong></div>`:'<p class="muted">Raportul selectat a fost salvat fără detaliu TVA pe cote. Rapoartele vechi rămân nemodificate; detaliul TVA va apărea pentru rapoartele înregistrate cu această funcție.</p>';
 }
+
+// FOOD COST CONTROLLER — datele sunt păstrate separat de rapoartele zilnice existente.
+function getFoodIngredients(){try{const x=JSON.parse(localStorage.getItem(FOOD_INGREDIENTS_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function setFoodIngredients(x){localStorage.setItem(FOOD_INGREDIENTS_KEY,JSON.stringify(x))}
+function getFoodYields(){try{const x=JSON.parse(localStorage.getItem(FOOD_YIELDS_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function setFoodYields(x){localStorage.setItem(FOOD_YIELDS_KEY,JSON.stringify(x))}
+function getFoodRecipes(){try{const x=JSON.parse(localStorage.getItem(FOOD_RECIPES_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function setFoodRecipes(x){localStorage.setItem(FOOD_RECIPES_KEY,JSON.stringify(x))}
+function foodUnitLabel(unit){return unit==='kg'?'kg':unit==='l'?'l':'buc'}
+function foodCostPerBaseUnit(item){return Number(item.packPrice||0)/Math.max(Number(item.packQty||0),0.0000001)}
+function latestFoodYield(ingredientId,stage){return getFoodYields().filter(y=>y.ingredientId===ingredientId&&(!stage||y.stage===stage)).sort((a,b)=>b.date.localeCompare(a.date))[0]||null}
+function foodYieldFactor(ingredientId){const ys=getFoodYields().filter(y=>y.ingredientId===ingredientId);const stages=[...new Set(ys.map(y=>y.stage))];let factor=1;stages.forEach(stage=>{const latest=latestFoodYield(ingredientId,stage);if(latest&&latest.yieldPct>0)factor*=latest.yieldPct/100});return Math.max(factor,0.000001)}
+function foodEffectiveUnitCost(item){return foodCostPerBaseUnit(item)/foodYieldFactor(item.id)}
+function renderFoodIngredientOptions(){const list=getFoodIngredients();const select=document.getElementById('foodYieldIngredient');if(select){const old=select.value;select.innerHTML='<option value="">Alege materia primă</option>'+list.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} (${money(foodCostPerBaseUnit(i))}/${foodUnitLabel(i.unit)})</option>`).join('');if(list.some(i=>i.id===old))select.value=old;}}
+function saveFoodIngredient(){
+ const name=document.getElementById('foodIngredientName').value.trim(),supplier=document.getElementById('foodIngredientSupplier').value.trim(),unit=document.getElementById('foodIngredientUnit').value,packQty=Number(document.getElementById('foodIngredientPackQty').value),packPrice=Number(document.getElementById('foodIngredientPackPrice').value),date=document.getElementById('foodIngredientDate').value||localDate(),msg=document.getElementById('foodIngredientMessage');
+ if(!name||!Number.isFinite(packQty)||packQty<=0||!Number.isFinite(packPrice)||packPrice<0){msg.innerHTML='<div class="status error">Completează denumirea, cantitatea cumpărată și prețul total cu valori valide.</div>';return;}
+ const items=getFoodIngredients(),existing=items.find(i=>i.name.toLocaleLowerCase('ro')===name.toLocaleLowerCase('ro')&&i.unit===unit);
+ if(existing){existing.supplier=supplier;existing.packQty=packQty;existing.packPrice=packPrice;existing.priceDate=date;existing.updatedAt=new Date().toISOString();}
+ else items.push({id:'food-ing-'+Date.now(),name,supplier,unit,packQty,packPrice,priceDate:date,createdAt:new Date().toISOString()});
+ setFoodIngredients(items);document.getElementById('foodIngredientName').value='';document.getElementById('foodIngredientSupplier').value='';document.getElementById('foodIngredientPackQty').value='';document.getElementById('foodIngredientPackPrice').value='';
+ msg.innerHTML='<div class="status ok">Materia primă și prețul au fost salvate. Costul unitar este calculat automat.</div>';renderFoodModule();
+}
+function renderFoodIngredients(){const items=getFoodIngredients();document.getElementById('foodIngredientList').innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>Materie primă</th><th>Furnizor</th><th>Preț unitar</th><th>Preț introdus la</th><th>Acțiune</th></tr></thead><tbody>${items.map(i=>`<tr><td><strong>${esc(i.name)}</strong></td><td>${esc(i.supplier||'—')}</td><td>${money(foodCostPerBaseUnit(i))}/${foodUnitLabel(i.unit)}<div class="hint">Cost cu randament: ${money(foodEffectiveUnitCost(i))}/${foodUnitLabel(i.unit)}</div></td><td>${esc(i.priceDate||'—')}</td><td><button class="food-small-btn" type="button" onclick="deleteFoodIngredient('${esc(i.id)}')">Șterge</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu ai adăugat încă materii prime.</p>';}
+function deleteFoodIngredient(id){if(!confirm('Ștergi materia primă din catalog? Testele și rețetele istorice asociate nu vor fi șterse, dar calculele lor pot indica ingredient lipsă.'))return;setFoodIngredients(getFoodIngredients().filter(i=>i.id!==id));renderFoodModule();}
+function updateFoodYieldPreview(){const id=document.getElementById('foodYieldIngredient')?.value,input=Number(document.getElementById('foodYieldInput')?.value||0),output=Number(document.getElementById('foodYieldOutput')?.value||0),item=getFoodIngredients().find(i=>i.id===id),box=document.getElementById('foodYieldPreview');if(!box)return;if(!item||input<=0||output<0){box.textContent='Selectează materia primă și introdu cantitățile pentru a calcula randamentul.';return;}const yieldPct=output/input*100,lossPct=100-yieldPct,cost=foodCostPerBaseUnit(item),effective=output>0?cost*input/output:0;box.innerHTML=`Randament: <strong>${fmtPct(yieldPct)}</strong> · Pierdere: <strong>${fmtPct(lossPct)}</strong><br>Cost materie primă: ${money(cost)}/${foodUnitLabel(item.unit)} · Cost efectiv după această etapă: <strong>${money(effective)}/${foodUnitLabel(item.unit)} utilizabilă</strong>`;}
+function saveFoodYield(){const ingredientId=document.getElementById('foodYieldIngredient').value,stage=document.getElementById('foodYieldStage').value,input=Number(document.getElementById('foodYieldInput').value),output=Number(document.getElementById('foodYieldOutput').value),date=document.getElementById('foodYieldDate').value||localDate(),notes=document.getElementById('foodYieldNotes').value.trim(),item=getFoodIngredients().find(i=>i.id===ingredientId),msg=document.getElementById('foodYieldMessage');if(!item||!Number.isFinite(input)||input<=0||!Number.isFinite(output)||output<=0||output>input){msg.innerHTML='<div class="status error">Alege materia primă și introdu o cantitate utilizabilă mai mare decât zero, dar nu mai mare decât cantitatea inițială.</div>';return;}const yieldPct=output/input*100,rows=getFoodYields();rows.push({id:'food-yield-'+Date.now(),ingredientId,ingredientName:item.name,stage,input,output,yieldPct,lossPct:100-yieldPct,date,notes});setFoodYields(rows);document.getElementById('foodYieldInput').value='';document.getElementById('foodYieldOutput').value='';document.getElementById('foodYieldNotes').value='';msg.innerHTML='<div class="status ok">Testul de randament a fost salvat și va fi folosit la estimarea costului utilizabil.</div>';renderFoodModule();}
+function renderFoodYields(){const rows=getFoodYields().sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('foodYieldList').innerHTML=rows.length?`<h4>Istoric teste de randament</h4><div class="table-wrap"><table><thead><tr><th>Data</th><th>Materie primă</th><th>Etapă</th><th>Inițial</th><th>Utilizabil</th><th>Randament</th><th>Pierdere</th></tr></thead><tbody>${rows.map(y=>`<tr><td>${esc(y.date)}</td><td>${esc(y.ingredientName)}</td><td>${esc(y.stage)}</td><td>${fmtNumber(y.input)}</td><td>${fmtNumber(y.output)}</td><td>${fmtPct(y.yieldPct)}</td><td>${fmtPct(y.lossPct)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu există încă teste de randament înregistrate.</p>';}
+function addFoodQuickRow(){const wrap=document.getElementById('foodQuickRows'),id='food-quick-'+Date.now()+'-'+Math.floor(Math.random()*10000),items=getFoodIngredients();const html=`<div class="food-item-row" id="${id}"><div><label>Ingredient</label><select class="food-quick-ingredient"><option value="">Alege ingredient</option>${items.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} · ${money(foodEffectiveUnitCost(i))}/${foodUnitLabel(i.unit)}</option>`).join('')}<option value="manual">Ingredient fără preț în catalog</option></select></div><div><label>Cantitate</label><input class="food-quick-qty" type="number" min="0" step="0.0001" placeholder="Ex. 0,3"></div><div><label>Unitate</label><select class="food-quick-unit"><option value="kg">kg</option><option value="g">g</option><option value="l">l</option><option value="ml">ml</option><option value="buc">buc</option></select></div><div><label>Denumire și cost manual</label><input class="food-quick-custom-name" maxlength="80" placeholder="Denumire ingredient (dacă e manual)"><input class="food-quick-manual" type="number" min="0" step="0.0001" placeholder="Cost lei/kg, l sau buc"></div><div><label>&nbsp;</label><button class="food-small-btn food-remove" type="button" onclick="this.closest('.food-item-row').remove()">Elimină</button></div></div>`;wrap.insertAdjacentHTML('beforeend',html);}
+function foodNormalizeQty(qty,unit,baseUnit){if(baseUnit==='kg'&&unit==='g')return qty/1000;if(baseUnit==='l'&&unit==='ml')return qty/1000;if(baseUnit===unit)return qty;return null;}
+function getFoodQuickLines(){return [...document.querySelectorAll('#foodQuickRows .food-item-row')].map(row=>{const ingredientId=row.querySelector('.food-quick-ingredient').value,qty=Number(row.querySelector('.food-quick-qty').value||0),unit=row.querySelector('.food-quick-unit').value,manual=Number(row.querySelector('.food-quick-manual').value||0),item=getFoodIngredients().find(i=>i.id===ingredientId);let unitCost=0,normalized=qty,valid=true,name='';if(!qty||qty<0)valid=false;if(item){name=item.name;normalized=foodNormalizeQty(qty,unit,item.unit);if(normalized===null)valid=false;unitCost=foodEffectiveUnitCost(item);}else if(ingredientId==='manual'){name=row.querySelector('.food-quick-custom-name').value.trim()||'Ingredient introdus manual';unitCost=manual;if(manual<=0)valid=false;}else valid=false;return {ingredientId,name,qty,unit,normalized,unitCost,cost:valid?normalized*unitCost:0,valid,item};});}
+function calculateFoodQuick(){const lines=getFoodQuickLines(),box=document.getElementById('foodQuickResult'),valid=lines.length&&lines.every(x=>x.valid);if(!valid){box.innerHTML='<div class="status warn">Completează fiecare rând: ingredient, cantitate, unitate compatibilă și cost manual dacă ingredientul nu există în catalog.</div>';return;}const total=lines.reduce((s,x)=>s+x.cost,0),sale=Number(document.getElementById('foodQuickSalePrice').value||0),target=Number(document.getElementById('foodQuickTarget').value||30),fc=sale>0?total/sale*100:null,suggested=target>0?total/(target/100):0;const name=document.getElementById('foodQuickName').value.trim()||'Preparat temporar';window.lastFoodQuick={name,lines:lines.map(x=>({ingredientId:x.ingredientId,name:x.name,qty:x.qty,unit:x.unit,normalized:x.normalized,unitCost:x.unitCost,cost:x.cost})),total,sale,target,fc,suggested,date:localDate()};box.innerHTML=`<div class="grid"><div class="metric"><div class="label">Cost total preparat / porție</div><div class="number">${money(total)}</div></div><div class="metric"><div class="label">Food Cost</div><div class="number">${fc===null?'Introdu prețul':fmtPct(fc)}</div></div><div class="metric"><div class="label">Preț orientativ la ținta ${fmtPct(target)}</div><div class="number">${money(suggested)}</div></div></div><div class="table-wrap"><table><thead><tr><th>Ingredient</th><th>Cantitate</th><th>Cost unitar ajustat</th><th>Cost ingredient</th></tr></thead><tbody>${lines.map(x=>`<tr><td>${esc(x.name)}</td><td>${fmtNumber(x.qty)} ${esc(x.unit)}</td><td>${money(x.unitCost)}</td><td>${money(x.cost)}</td></tr>`).join('')}</tbody></table></div>${fc===null?'<p class="hint">Food Cost procentual apare după introducerea prețului de vânzare fără TVA.</p>':`<div class="status ${fc<=target?'ok':'warn'}">${fc<=target?'Food Cost este la sau sub ținta introdusă.':'Food Cost depășește ținta introdusă.'} Costul ingredientelor reprezintă ${fmtPct(fc)} din prețul de vânzare fără TVA.</div>`}<p class="hint">Prețul orientativ este calculat ca total cost ingrediente împărțit la ținta Food Cost. Nu include automat manoperă, ambalaje, utilități, comisioane sau alte cheltuieli.</p><div class="actions"><button class="btn" type="button" onclick="saveLastFoodQuickAsRecipe()">Salvează ca rețetă permanentă</button></div>`;renderFoodManagerial();}
+function saveLastFoodQuickAsRecipe(){const q=window.lastFoodQuick;if(!q){alert('Calculează mai întâi preparatul.');return;}const recipes=getFoodRecipes();recipes.push({id:'food-recipe-'+Date.now(),name:q.name,lines:q.lines,salePrice:q.sale,target:q.target,createdAt:localDate()});setFoodRecipes(recipes);document.getElementById('foodQuickResult').insertAdjacentHTML('beforeend','<div class="status ok">Rețeta a fost salvată în lista rețetelor permanente.</div>');renderFoodRecipes();}
+function currentRecipeCost(recipe){return recipe.lines.reduce((sum,line)=>{if(line.ingredientId==='manual')return sum+Number(line.cost||0);const item=getFoodIngredients().find(i=>i.id===line.ingredientId);if(!item)return sum+Number(line.cost||0);const qty=foodNormalizeQty(Number(line.qty||0),line.unit,item.unit);return sum+(qty===null?Number(line.cost||0):qty*foodEffectiveUnitCost(item));},0)}
+function renderFoodRecipes(){const rows=getFoodRecipes();document.getElementById('foodRecipeList').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Preparat</th><th>Cost curent</th><th>Preț vânzare</th><th>Food Cost</th><th>Acțiune</th></tr></thead><tbody>${rows.map(r=>{const cost=currentRecipeCost(r),fc=Number(r.salePrice)>0?cost/Number(r.salePrice)*100:null;return `<tr><td><strong>${esc(r.name)}</strong><div class="hint">Salvat la ${esc(r.createdAt||'—')}</div></td><td>${money(cost)}</td><td>${Number(r.salePrice)>0?money(r.salePrice):'—'}</td><td>${fc===null?'—':fmtPct(fc)}</td><td><button class="food-small-btn" type="button" onclick="loadFoodRecipe('${esc(r.id)}')">Încarcă în calculator</button> <button class="food-small-btn" type="button" onclick="deleteFoodRecipe('${esc(r.id)}')">Șterge</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">Nu există încă rețete salvate. Calculează un preparat temporar și folosește „Salvează ca rețetă permanentă”.</p>';}
+function loadFoodRecipe(id){const r=getFoodRecipes().find(x=>x.id===id);if(!r)return;document.getElementById('foodQuickName').value=r.name;document.getElementById('foodQuickSalePrice').value=r.salePrice||'';document.getElementById('foodQuickTarget').value=r.target||30;document.getElementById('foodQuickRows').innerHTML='';r.lines.forEach(line=>{addFoodQuickRow();const row=document.querySelector('#foodQuickRows .food-item-row:last-child');row.querySelector('.food-quick-ingredient').value=line.ingredientId||'manual';row.querySelector('.food-quick-qty').value=line.qty;row.querySelector('.food-quick-unit').value=line.unit;row.querySelector('.food-quick-manual').value=line.ingredientId==='manual'?line.unitCost:'';row.querySelector('.food-quick-custom-name').value=line.ingredientId==='manual'?line.name:'';});calculateFoodQuick();}
+function deleteFoodRecipe(id){if(!confirm('Ștergi această rețetă permanentă?'))return;setFoodRecipes(getFoodRecipes().filter(r=>r.id!==id));renderFoodRecipes();renderFoodManagerial();}
+function renderFoodManagerial(){const ingredients=getFoodIngredients(),yields=getFoodYields(),recipes=getFoodRecipes(),box=document.getElementById('foodManagerial');if(!ingredients.length&&!yields.length&&!recipes.length){box.innerHTML='<p class="muted">Adaugă materii prime și înregistrează randamente sau calculează un preparat pentru a genera analiza.</p>';return;}const worst=yields.slice().sort((a,b)=>a.yieldPct-b.yieldPct)[0],expensive=ingredients.slice().sort((a,b)=>foodEffectiveUnitCost(b)-foodEffectiveUnitCost(a)).slice(0,3);let html=`<div class="grid"><div class="metric"><div class="label">Materii prime în catalog</div><div class="number">${ingredients.length}</div></div><div class="metric"><div class="label">Teste de randament</div><div class="number">${yields.length}</div></div><div class="metric"><div class="label">Rețete permanente</div><div class="number">${recipes.length}</div></div></div>`;if(worst)html+=`<div class="status warn">Cel mai mic randament înregistrat: ${esc(worst.ingredientName)} – ${fmtPct(worst.yieldPct)} la etapa „${esc(worst.stage)}”. Verifică dacă rezultatul este reprezentativ pentru loturile obișnuite.</div>`;if(expensive.length)html+=`<h4>Materii prime cu cel mai mare cost unitar ajustat</h4>${expensive.map(i=>`<div class="kpi-line"><span>${esc(i.name)}</span><strong>${money(foodEffectiveUnitCost(i))}/${foodUnitLabel(i.unit)}</strong></div>`).join('')}`;html+='<p class="hint">Atenție: randamentele pe etape sunt multiplicate pentru estimarea costului utilizabil. Înregistrează etape distincte numai dacă ele reprezintă pierderi succesive reale; nu introduce aceeași pierdere de două ori. Costurile și randamentele sunt orientative și trebuie validate prin cântăriri și documente.</p>';box.innerHTML=html;}
+function renderFoodModule(){renderFoodIngredients();renderFoodIngredientOptions();document.querySelectorAll('#foodQuickRows .food-quick-ingredient').forEach(select=>{const old=select.value;select.innerHTML='<option value="">Alege ingredient</option>'+getFoodIngredients().map(i=>`<option value="${esc(i.id)}">${esc(i.name)} · ${money(foodEffectiveUnitCost(i))}/${foodUnitLabel(i.unit)}</option>`).join('')+'<option value="manual">Ingredient fără preț în catalog</option>';if(old)select.value=old;});renderFoodYields();renderFoodRecipes();renderFoodManagerial();updateFoodYieldPreview();}
+document.getElementById('foodYieldIngredient').addEventListener('change',updateFoodYieldPreview);
+document.getElementById('foodYieldInput').addEventListener('input',updateFoodYieldPreview);
+document.getElementById('foodYieldOutput').addEventListener('input',updateFoodYieldPreview);
+
 document.getElementById('reportDate').value=localDate();
 if(!localStorage.getItem(VAT_RATES_KEY))saveVatRates(DEFAULT_VAT_RATES.map(x=>({...x})));
 document.getElementById('newVatFrom').value=localDate();
-loadFinancialThresholdInputs();renderChannelInputs();renderChannelSettings();renderVatRateSettings();renderDailyVatInputs();renderHistory();loadCompareDates();renderSummaries();
+loadFinancialThresholdInputs();renderChannelInputs();renderChannelSettings();renderVatRateSettings();renderDailyVatInputs();renderHistory();loadCompareDates();renderSummaries();document.getElementById('foodIngredientDate').value=localDate();document.getElementById('foodYieldDate').value=localDate();addFoodQuickRow();renderFoodModule();
 </script>
 </body></html>
