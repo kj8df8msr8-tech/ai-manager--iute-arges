@@ -3,749 +3,372 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RestoPilot AI</title>
+<meta name="theme-color" content="#f5f7fb">
+<title>RestoPilot AI | Restaurant Intelligence</title>
 <style>
-
-* {
-  box-sizing: border-box;
+:root{
+  --bg:#f4f7fb;--surface:#fff;--surface-soft:#f8faff;--text:#17233b;
+  --muted:#718096;--line:#e5eaf2;--blue:#315eea;--blue-dark:#2448c7;
+  --blue-soft:#edf2ff;--green:#16845b;--green-soft:#e9f8f1;
+  --red:#c43d4d;--red-soft:#fff0f1;--amber:#a7650b;--amber-soft:#fff6e6;
+  --shadow:0 10px 30px rgba(31,50,91,.06);--radius:18px;
 }
-
-body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f3f6fb;
-  color: #1e293b;
-  line-height: 1.6;
-}
-
-header {
-  background: #ffffff;
-  color: #172554;
-  padding: 28px 35px;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-header h1 {
-  margin: 0;
-  font-size: 30px;
-  font-weight: 700;
-}
-
-header p {
-  margin: 5px 0 0;
-  color: #64748b;
-}
-
-nav {
-  background: #ffffff;
-  padding: 12px 25px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-nav button {
-  background: #f1f5f9;
-  color: #334155;
-  border: 0;
-  padding: 10px 16px;
-  border-radius: 9px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-nav button:hover,
-nav button.active {
-  background: #1d4ed8;
-  color: white;
-}
-
-.page {
-  display: none;
-  padding: 28px;
-  max-width: 1400px;
-  margin: auto;
-}
-
-.page.active {
-  display: block;
-}
-
-.section,
-.panel {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 22px;
-  margin-bottom: 22px;
-  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
-}
-
-h2 {
-  color: #172554;
-  margin-top: 0;
-}
-
-h3 {
-  color: #1e40af;
-}
-
-label {
-  display: block;
-  margin: 14px 0 6px;
-  font-weight: 600;
-  color: #334155;
-}
-
-input,
-select,
-textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #1e293b;
-  font: inherit;
-  margin-bottom: 8px;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: 2px solid #93c5fd;
-  border-color: #2563eb;
-}
-
-button,
-.action {
-  cursor: pointer;
-}
-
-button.action,
-.action {
-  background: #2563eb;
-  color: white;
-  border: 0;
-  border-radius: 9px;
-  padding: 12px 20px;
-  font-weight: 700;
-}
-
-button.action:hover,
-.action:hover {
-  background: #1d4ed8;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  padding: 12px;
-  border-bottom: 1px solid #e2e8f0;
-  text-align: left;
-}
-
-th {
-  background: #eff6ff;
-  color: #1e40af;
-}
-
-@media (max-width: 700px) {
-  header {
-    padding: 20px;
-  }
-
-  .page {
-    padding: 15px;
-  }
-
-  nav {
-    padding: 12px;
-  }
-
-  nav button {
-    flex: 1 1 45%;
-  }
-
-  .section,
-  .panel {
-    padding: 16px;
-  }
-}
-
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:258px minmax(0,1fr)}
+.sidebar{background:#14213d;color:#eaf0ff;padding:25px 17px;display:flex;flex-direction:column;gap:25px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 9px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#5d83ff,#315eea);display:grid;place-items:center;font-size:21px;font-weight:800;color:#fff}
+.brand strong{display:block;font-size:17px;letter-spacing:.1px}.brand small{color:#aab8d5;font-size:11px}
+.nav-label{color:#8292b4;font-size:10px;font-weight:800;letter-spacing:1.3px;padding:0 12px;margin:2px 0 8px}
+nav{display:grid;gap:5px}
+.nav-btn{width:100%;border:0;background:transparent;color:#c5d0e6;padding:11px 12px;border-radius:11px;text-align:left;display:flex;align-items:center;gap:12px;font-weight:600;transition:.18s}
+.nav-btn .ico{width:22px;text-align:center;font-size:16px}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-btn.active{background:#315eea;color:#fff;box-shadow:0 7px 18px rgba(30,75,210,.25)}
+.sidebar-foot{margin-top:auto;padding:15px 12px;border:1px solid rgba(255,255,255,.13);border-radius:13px;color:#aab8d5;font-size:12px}
+.sidebar-foot strong{display:block;color:#fff;margin-bottom:4px}
+.main{min-width:0}
+.topbar{height:76px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.crumb{color:var(--muted);font-size:13px}.top-right{display:flex;align-items:center;gap:12px}
+.pilot-pill{padding:7px 11px;background:var(--blue-soft);color:#3152c8;border-radius:30px;font-size:12px;font-weight:700}
+.avatar{width:36px;height:36px;border-radius:50%;background:#e8edff;color:#3152c8;display:grid;place-items:center;font-weight:800}
+.content{max-width:1450px;margin:0 auto;padding:30px 34px 60px}
+.page{display:none}.page.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:24px}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--blue);font-weight:800;margin-bottom:7px}
+h1{font-size:27px;line-height:1.2;margin:0 0 8px;letter-spacing:-.6px}
+.page-head p{margin:0;color:var(--muted)}
+.demo{background:var(--amber-soft);border:1px solid #f4dfb8;color:#87530d;border-radius:12px;padding:11px 14px;font-size:12px;margin-bottom:22px}
+.grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.stat{padding:19px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:700}
+.stat-icon{width:34px;height:34px;border-radius:11px;background:var(--blue-soft);display:grid;place-items:center;font-size:16px}
+.stat-value{font-size:25px;font-weight:800;letter-spacing:-.5px;margin:12px 0 2px}.stat-note{font-size:11px;color:var(--muted)}
+.two-col{grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr)}
+.panel{padding:22px;margin-bottom:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.panel h2,.panel h3{margin:0;color:var(--text)}.panel h2{font-size:17px}.panel h3{font-size:15px}
+.panel-sub{font-size:12px;color:var(--muted);margin:5px 0 0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:700;color:#45536b;margin:13px 0 6px}
+input,select,textarea{width:100%;border:1px solid #dce3ee;border-radius:10px;padding:11px 12px;background:#fff;color:var(--text);outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:#7290f5;box-shadow:0 0 0 3px rgba(49,94,234,.11)}
+textarea{resize:vertical;min-height:82px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-dark)}
+.btn-light{background:#eff3fa;color:#34435e}.btn-light:hover{background:#e5ebf5}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.empty{padding:20px;text-align:center;color:var(--muted);background:var(--surface-soft);border:1px dashed #dce3ee;border-radius:12px}
+.report-result{margin-top:16px}
+.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
+.result-tile{background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:13px}
+.result-tile span{display:block;color:var(--muted);font-size:11px}.result-tile strong{display:block;font-size:17px;margin-top:4px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:#65738b;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:#fafbfe}
+tr:last-child td{border-bottom:0}
+.compare-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:13px;align-items:end}
+.compare-controls label{margin-top:0}
+.metric-list{display:grid;gap:12px;margin-top:17px}
+.metric-card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}
+.metric-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.metric-title{font-weight:800}.metric-desc{color:var(--muted);font-size:12px;margin-top:4px}
+.metric-values{display:flex;gap:22px;flex-wrap:wrap;margin:12px 0 8px}
+.metric-values span{font-size:12px;color:var(--muted)}.metric-values strong{display:block;color:var(--text);font-size:15px;margin-top:2px}
+.delta{font-size:12px;font-weight:800;padding:6px 9px;border-radius:30px;white-space:nowrap}
+.delta.good{background:var(--green-soft);color:var(--green)}.delta.bad{background:var(--red-soft);color:var(--red)}.delta.neutral{background:#eef2f7;color:#5e6b80}
+.interpretation{background:var(--surface-soft);padding:10px 12px;border-radius:9px;color:#526078;font-size:12px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:5px 9px;border-radius:30px}
+.status.red{background:var(--red-soft);color:var(--red)}.status.green{background:var(--green-soft);color:var(--green)}.status.amber{background:var(--amber-soft);color:var(--amber)}
+.insight-list{display:grid;gap:10px}
+.insight{padding:13px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.insight strong{display:block;font-size:13px;margin-bottom:4px}.insight p{font-size:12px;color:#5d6a80;margin:0}
+.priority{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.priority.high{color:var(--red)}.priority.medium{color:var(--amber)}.priority.low{color:var(--green)}
+.section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.placeholder-list{display:grid;gap:10px;margin-top:16px}
+.placeholder-row{padding:13px 14px;background:var(--surface-soft);border:1px solid var(--line);border-radius:11px;display:flex;justify-content:space-between;gap:10px}
+footer{color:#8994a7;text-align:center;font-size:11px;padding:15px}
+.mobile-menu{display:none}
+@media(max-width:1050px){.app{grid-template-columns:220px minmax(0,1fr)}.content{padding:25px 22px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app{display:block}.sidebar{display:none;position:fixed;z-index:20;inset:0 auto 0 0;width:270px;box-shadow:0 0 0 100vmax rgba(10,20,40,.35)}.sidebar.open{display:flex}.topbar{height:65px;padding:0 16px}.mobile-menu{display:inline-flex}.content{padding:20px 14px 40px}.page-head{display:block}.page-head .btn{margin-top:14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:14px}.stat-value{font-size:21px}.two-col,.section-grid{grid-template-columns:1fr}.compare-controls{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:17px}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.stat-value{font-size:18px}.result-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-<h1>RestoPilot AI</h1>
-<p>Restaurant Management & Intelligence Platform | Pilot: Iute Argeș</p>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">R</div><div><strong>RestoPilot AI</strong><small>Restaurant Intelligence</small></div></div>
+  <div>
+    <div class="nav-label">SPAȚIU DE LUCRU</div>
+    <nav>
+      <button class="nav-btn active" onclick="showPage('dashboard',this)"><span class="ico">▦</span>Dashboard</button>
+      <button class="nav-btn" onclick="showPage('reports',this)"><span class="ico">▤</span>Rapoarte zilnice</button>
+      <button class="nav-btn" onclick="showPage('comparison',this)"><span class="ico">⇄</span>Comparații</button>
+      <button class="nav-btn" onclick="showPage('financial',this)"><span class="ico">◫</span>Control financiar</button>
+      <button class="nav-btn" onclick="showPage('food',this)"><span class="ico">◈</span>Food Cost</button>
+      <button class="nav-btn" onclick="showPage('labor',this)"><span class="ico">♙</span>Labor Cost</button>
+      <button class="nav-btn" onclick="showPage('sales',this)"><span class="ico">↗</span>Vânzări & analiză</button>
+      <button class="nav-btn" onclick="showPage('inventory',this)"><span class="ico">▣</span>Stocuri & achiziții</button>
+      <button class="nav-btn" onclick="showPage('waste',this)"><span class="ico">♻</span>Gestionare pierderi</button>
+      <button class="nav-btn" onclick="showPage('operations',this)"><span class="ico">✓</span>Operațiuni zilnice</button>
+      <button class="nav-btn" onclick="showPage('ai',this)"><span class="ico">✧</span>AI Manager</button>
+    </nav>
+  </div>
+  <div class="sidebar-foot"><strong>Pilot operațional</strong>Iute Argeș<br>Versiune demonstrativă · Date locale în browser</div>
+</aside>
+<div class="main">
+<header class="topbar">
+  <div class="top-right"><button class="btn btn-light mobile-menu" onclick="toggleMenu()">☰</button><span class="crumb">RestoPilot AI / <strong id="crumbName">Dashboard</strong></span></div>
+  <div class="top-right"><span class="pilot-pill">● Pilot Iute Argeș</span><div class="avatar">RP</div></div>
 </header>
-<div class="container">
-<nav>
-<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
-<button onclick="showPage('financial',this)">P&amp;L</button>
-<button onclick="showPage('food',this)">Food Cost</button>
-<button onclick="showPage('labor',this)">Labor Cost</button>
-<button onclick="showPage('sales',this)">Sales & Analytics</button>
-<button onclick="showPage('inventory',this)">Inventory</button>
-<button onclick="showPage('waste',this)">Waste</button>
-<button onclick="showPage('operations',this)">Daily Operations</button>
-<button onclick="showPage('ai',this)">AI Manager</button>
-</nav>
+<main class="content">
+<div class="demo"><strong>MOD DEMONSTRATIV</strong> — Introdu doar date de test în această versiune. Rapoartele sunt salvate în memoria browserului, nu într-o bază de date centrală.</div>
 
-<main>
-<div class="demo">PROTOTIP — valori demonstrative, nu reprezintă date reale ale unității.</div>
-
-<div id="dashboard" class="page active">
-  <div class="section">
-<h2>Raport zilnic — Introducere date</h2>
-<div class="panel">
-<p>Completează datele zilei pentru analiza managerială.</p>
-
-<form id="dailyReportForm">
-<label>Data raportului</label>
-<input type="date" id="reportDate" required>
-
-<label>Vânzări nete (lei)</label>
-<input type="number" id="netSales" min="0" step="0.01" required>
-
-<label>Număr bonuri</label>
-<input type="number" id="orders" min="0" step="1" required>
-
-<label>Cost materii prime (lei)</label>
-<input type="number" id="foodCost" min="0" step="0.01" required>
-
-<label>Cost personal (lei)</label>
-<input type="number" id="laborCost" min="0" step="0.01" required>
-
-<label>Alte cheltuieli operaționale (lei)</label>
-<input type="number" id="expenses" min="0" step="0.01" required>
-
-<label>Pierderi (lei)</label>
-<input type="number" id="waste" min="0" step="0.01" required>
-
-<label>Observații</label>
-<textarea id="observations" rows="3"></textarea>
-
-<button type="submit" class="action">Generează raportul</button>
-</form>
-
-<div id="reportResult" class="panel"></div>
-  <div class="panel">
-    <div class="panel">
-  <h3>Comparație între zile</h3>
-
-  <label>Prima zi</label>
-  <select id="compareDate1">
-    <option value="">Alege data</option>
-  </select>
-
-  <label>A doua zi</label>
-  <select id="compareDate2">
-    <option value="">Alege data</option>
-  </select>
-
-  <button type="button" class="action" onclick="compareReports()">
-    Compară rapoartele
-  </button>
-
-  <div id="comparisonResult"></div>
-     <div class="panel">
-  <h3>Alerte manageriale</h3>
-  <div id="managerAlerts">
-    Alertele vor apărea după compararea rapoartelor.
+<section id="dashboard" class="page active">
+  <div class="page-head"><div><div class="eyebrow">Privire de ansamblu</div><h1>Bun venit în RestoPilot AI</h1><p>O imagine clară asupra performanței și priorităților operaționale.</p></div><button class="btn btn-primary" onclick="showPage('reports',document.querySelector('[onclick*=reports]'))">＋ Introdu raport</button></div>
+  <div class="grid stats">
+    <div class="card stat"><div class="stat-top">Ultimele vânzări <span class="stat-icon">↗</span></div><div class="stat-value" id="dashSales">—</div><div class="stat-note">Cel mai recent raport salvat</div></div>
+    <div class="card stat"><div class="stat-top">Food Cost <span class="stat-icon">◈</span></div><div class="stat-value" id="dashFood">—</div><div class="stat-note">Ponderea costului materiilor prime</div></div>
+    <div class="card stat"><div class="stat-top">Labor Cost <span class="stat-icon">♙</span></div><div class="stat-value" id="dashLabor">—</div><div class="stat-note">Ponderea costului personalului</div></div>
+    <div class="card stat"><div class="stat-top">Rezultat estimativ <span class="stat-icon">◫</span></div><div class="stat-value" id="dashResult">—</div><div class="stat-note">Nu reprezintă profit contabil</div></div>
   </div>
-</div> 
-</div>
-  <h3>Istoric rapoarte zilnice</h3>
-  <div id="reportHistory">
-    <p>Nu există încă rapoarte salvate.</p>
+  <div class="grid two-col">
+    <div class="panel"><div class="panel-head"><div><h2>Activitate recentă</h2><p class="panel-sub">Ultimele rapoarte introduse</p></div><button class="btn btn-light" onclick="showPage('reports',document.querySelector('[onclick*=reports]'))">Vezi rapoarte</button></div><div id="dashboardRecent" class="empty">Nu există încă rapoarte salvate.</div></div>
+    <div class="panel"><div class="panel-head"><div><h2>Priorități manageriale</h2><p class="panel-sub">Zone de urmărit în pilot</p></div></div><div class="insight-list">
+      <div class="insight"><span class="priority high">Prioritate 1</span><strong>Calitatea datelor</strong><p>Introdu rapoarte complete și verifică valorile înainte de analiză.</p></div>
+      <div class="insight"><span class="priority medium">Prioritate 2</span><strong>Costuri și rețete</strong><p>Pregătește rețetele și costurile standard pentru comparații relevante.</p></div>
+      <div class="insight"><span class="priority low">Prioritate 3</span><strong>Rutină operațională</strong><p>Folosește checklist-uri consecvente pentru deschidere și închidere.</p></div>
+    </div></div>
   </div>
-</div>
-</div>
-</div>
-<h2>Performance Cockpit</h2>
-<div class="cards">
-<div class="card"><h3>Net Sales</h3><div class="value">—</div><div class="sub">Așteptăm datele unității</div></div>
-<div class="card"><h3>Food Cost</h3><div class="value">—</div><div class="sub">Cost materii prime</div></div>
-<div class="card"><h3>Labor Cost</h3><div class="value">—</div><div class="sub">Cost personal</div></div>
-<div class="card"><h3>Prime Cost</h3><div class="value">—</div><div class="sub">Food + Labor</div></div>
-<div class="card"><h3>Average Check</h3><div class="value">—</div><div class="sub">Bon mediu</div></div>
-<div class="card"><h3>Operating Profit</h3><div class="value">—</div><div class="sub">Profit operațional</div></div>
-</div>
-<div class="section"><h2>Priorități manageriale</h2>
-<div class="panel">
-<div class="alert red"><b>1.</b> Configurarea bugetului și a targeturilor.</div>
-<div class="alert"><b>2.</b> Definirea rețetelor și a costurilor standard.</div>
-<div class="alert"><b>3.</b> Planificarea personalului și a programului.</div>
-<div class="alert green"><b>4.</b> Pregătirea checklist-urilor de deschidere.</div>
-</div></div>
-</div>
+</section>
 
-<div id="financial" class="page">
-<h2>Financial Controller — P&amp;L</h2>
-<div class="panel">
-<p>Analiză financiară zilnică, săptămânală și lunară.</p>
-<table><tr><th>Indicator</th><th>Valoare</th></tr>
-<tr><td>Net Sales</td><td>—</td></tr>
-<tr><td>Cost of Goods Sold</td><td>—</td></tr>
-<tr><td>Gross Profit</td><td>—</td></tr>
-<tr><td>Labor Cost</td><td>—</td></tr>
-<tr><td>Operating Expenses</td><td>—</td></tr>
-<tr><td>Operating Profit</td><td>—</td></tr></table>
-</div>
-</div>
+<section id="reports" class="page">
+  <div class="page-head"><div><div class="eyebrow">Colectare date</div><h1>Raport zilnic</h1><p>Introdu valorile zilei pentru calcularea indicatorilor manageriali.</p></div></div>
+  <div class="panel"><div class="panel-head"><div><h2>Datele zilei</h2><p class="panel-sub">Dacă salvezi din nou aceeași dată, raportul existent pentru acea zi va fi actualizat.</p></div></div>
+    <form id="dailyReportForm">
+      <div class="form-grid">
+        <div class="field"><label for="reportDate">Data raportului</label><input type="date" id="reportDate" required></div>
+        <div class="field"><label for="netSales">Vânzări nete (lei)</label><input type="number" id="netSales" min="0" step="0.01" required placeholder="Ex. 12500"></div>
+        <div class="field"><label for="orders">Număr bonuri</label><input type="number" id="orders" min="0" step="1" required placeholder="Ex. 240"></div>
+        <div class="field"><label for="foodCost">Cost materii prime (lei)</label><input type="number" id="foodCost" min="0" step="0.01" required placeholder="Ex. 3600"></div>
+        <div class="field"><label for="laborCost">Cost personal (lei)</label><input type="number" id="laborCost" min="0" step="0.01" required placeholder="Ex. 2100"></div>
+        <div class="field"><label for="expenses">Alte cheltuieli operaționale (lei)</label><input type="number" id="expenses" min="0" step="0.01" required placeholder="Ex. 800"></div>
+        <div class="field"><label for="waste">Pierderi raportate (lei)</label><input type="number" id="waste" min="0" step="0.01" required placeholder="Ex. 120"></div>
+        <div class="field full"><label for="observations">Observații</label><textarea id="observations" rows="3" placeholder="Evenimente, lipsă produse, probleme operaționale..."></textarea></div>
+      </div>
+      <div class="btn-row"><button type="submit" class="btn btn-primary">✓ Salvează și generează raportul</button><button type="reset" class="btn btn-light">Resetează formularul</button></div>
+    </form>
+    <div id="reportResult" class="report-result"></div>
+  </div>
+  <div class="panel"><div class="panel-head"><div><h2>Istoric rapoarte</h2><p class="panel-sub">Rapoartele stocate în acest browser</p></div><span class="pilot-pill" id="reportCount">0 rapoarte</span></div><div id="reportHistory" class="empty">Nu există încă rapoarte salvate.</div></div>
+</section>
 
-<div id="food" class="page">
-<h2>Food Cost Controller</h2>
-<div class="panel">
-<p>Controlul costului ingredientelor, rețetelor, stocurilor și pierderilor.</p>
-<table><tr><th>Indicator</th><th>Valoare</th></tr>
-<tr><td>Theoretical Food Cost</td><td>—</td></tr>
-<tr><td>Actual Food Cost</td><td>—</td></tr>
-<tr><td>Food Cost Variance</td><td>—</td></tr>
-<tr><td>Waste</td><td>—</td></tr></table>
-<p>Modul pregătit pentru introducerea rețetelor și a prețurilor ingredientelor.</p>
-</div>
-</div>
+<section id="comparison" class="page">
+  <div class="page-head"><div><div class="eyebrow">Analiză managerială</div><h1>Comparație între zile</h1><p>Compară o zi de referință cu o zi analizată și vezi ce s-a schimbat.</p></div></div>
+  <div class="panel"><div class="panel-head"><div><h2>Selectează perioadele</h2><p class="panel-sub">Prima zi este baza de referință; a doua zi este evaluată în raport cu prima.</p></div></div>
+    <div class="compare-controls">
+      <div><label for="compareDate1">Ziua de referință</label><select id="compareDate1"><option value="">Alege data</option></select></div>
+      <div><label for="compareDate2">Ziua analizată</label><select id="compareDate2"><option value="">Alege data</option></select></div>
+      <button type="button" class="btn btn-primary" onclick="compareReports()">⇄ Compară rapoartele</button>
+    </div>
+  </div>
+  <div id="comparisonResult"><div class="empty">Alege două zile diferite și apasă „Compară rapoartele”.</div></div>
+  <div class="grid two-col">
+    <div class="panel"><div class="panel-head"><div><h2>Constatări manageriale</h2><p class="panel-sub">Schimbări care merită atenție</p></div></div><div id="managerAlerts" class="empty">Alertele vor apărea după compararea rapoartelor.</div></div>
+    <div class="panel"><div class="panel-head"><div><h2>Plan de acțiune</h2><p class="panel-sub">Verificări recomandate managerului</p></div></div><div id="managerRecommendations" class="empty">Recomandările vor apărea după comparare.</div></div>
+  </div>
+</section>
 
-<div id="labor" class="page">
-<h2>Labor Cost Controller</h2>
-<div class="panel">
-<table><tr><th>Indicator</th><th>Valoare</th></tr>
-<tr><td>Total Hours</td><td>—</td></tr>
-<tr><td>Labor Cost</td><td>—</td></tr>
-<tr><td>Labor %</td><td>—</td></tr>
-<tr><td>Sales per Labor Hour</td><td>—</td></tr>
-<tr><td>Overtime</td><td>—</td></tr></table>
-</div>
-</div>
-
-<div id="sales" class="page">
-<h2>Sales & Analytics</h2>
-<div class="panel">
-<table><tr><th>Indicator</th><th>Valoare</th></tr>
-<tr><td>Sales vs Budget</td><td>—</td></tr>
-<tr><td>Number of Orders</td><td>—</td></tr>
-<tr><td>Average Check</td><td>—</td></tr>
-<tr><td>Product Mix</td><td>—</td></tr>
-<tr><td>Hourly Sales</td><td>—</td></tr></table>
-</div>
-</div>
-
-<div id="inventory" class="page">
-<h2>Inventory & Purchasing</h2>
-<div class="panel">
-<p>Inventar, furnizori, achiziții și alertă pentru stocuri critice.</p>
-<table><tr><th>Funcție</th><th>Status</th></tr>
-<tr><td>Stock Count</td><td>În pregătire</td></tr>
-<tr><td>Supplier Management</td><td>În pregătire</td></tr>
-<tr><td>Purchase Suggestions</td><td>În pregătire</td></tr>
-<tr><td>Critical Stock Alerts</td><td>În pregătire</td></tr></table>
-</div>
-</div>
-
-<div id="waste" class="page">
-<h2>Waste Management</h2>
-<div class="panel">
-<p>Monitorizarea pierderilor, produselor expirate, erorilor și risipei.</p>
-<table><tr><th>Tip</th><th>Valoare</th></tr>
-<tr><td>Expired Products</td><td>—</td></tr>
-<tr><td>Preparation Errors</td><td>—</td></tr>
-<tr><td>Customer Returns</td><td>—</td></tr>
-<tr><td>Total Waste</td><td>—</td></tr></table>
-</div>
-</div>
-
-<div id="operations" class="page">
-<h2>Daily Operations</h2>
-<div class="panel">
-<p>Checklist operațional — pregătire pentru deschidere.</p>
-<div class="alert">☐ Verificare echipamente</div>
-<div class="alert">☐ Verificare igienă</div>
-<div class="alert">☐ Verificare temperaturi</div>
-<div class="alert">☐ Verificare stocuri</div>
-<div class="alert">☐ Pregătire echipă</div>
-<div class="alert">☐ Verificare proceduri</div>
-</div>
-</div>
-
-<div id="ai" class="page">
-<h2>AI Manager</h2>
-<div class="panel">
-<p><b>Centru de analiză și decizie managerială.</b></p>
-<div class="alert">Analiza datelor va fi activată pe măsură ce introducem informațiile unității.</div>
-<p>Funcții planificate:</p>
-<ul>
-<li>Identificarea abaterilor</li>
-<li>Prioritizarea acțiunilor</li>
-<li>Recomandări de reducere a costurilor</li>
-<li>Analiză de performanță</li>
-<li>Raport zilnic și săptămânal</li>
-<li>Prognoză și planificare</li>
-</ul>
-</div>
-</div>
-
+<section id="financial" class="page">
+  <div class="page-head"><div><div class="eyebrow">Control financiar</div><h1>Financial Controller</h1><p>Structura de bază pentru urmărirea performanței financiare.</p></div></div>
+  <div class="panel"><h2>Indicatori planificați</h2><div class="placeholder-list">
+    <div class="placeholder-row"><span>Vânzări nete</span><strong>Disponibil prin rapoartele zilnice</strong></div><div class="placeholder-row"><span>Costul mărfurilor vândute</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Profit brut</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Cheltuieli operaționale</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Rezultat operațional</span><strong>Estimativ în raportul zilnic</strong></div>
+  </div><p class="small muted">Modulul P&amp;L complet va necesita categorii contabile și reguli de înregistrare validate.</p></div>
+</section>
+<section id="food" class="page"><div class="page-head"><div><div class="eyebrow">Control costuri</div><h1>Food Cost Controller</h1><p>Urmărirea costului ingredientelor, rețetelor și consumurilor.</p></div></div><div class="panel"><h2>Componente planificate</h2><div class="placeholder-list"><div class="placeholder-row"><span>Rețete și gramaje standard</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Cost teoretic vs. cost real</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Variație Food Cost</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Consum și pierderi</span><strong>În pregătire</strong></div></div></div></section>
+<section id="labor" class="page"><div class="page-head"><div><div class="eyebrow">Productivitate echipă</div><h1>Labor Cost Controller</h1><p>Controlul costului personalului în raport cu volumul activității.</p></div></div><div class="panel"><h2>Componente planificate</h2><div class="placeholder-list"><div class="placeholder-row"><span>Ore lucrate</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Cost personal și procent</span><strong>Parțial disponibil</strong></div><div class="placeholder-row"><span>Vânzări per oră de muncă</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Ore suplimentare</span><strong>În pregătire</strong></div></div></div></section>
+<section id="sales" class="page"><div class="page-head"><div><div class="eyebrow">Performanță comercială</div><h1>Sales & Analytics</h1><p>Analiza vânzărilor, bonurilor și bonului mediu.</p></div></div><div class="panel"><h2>Indicatori disponibili în rapoarte</h2><div class="placeholder-list"><div class="placeholder-row"><span>Vânzări nete</span><strong>Disponibil</strong></div><div class="placeholder-row"><span>Număr bonuri</span><strong>Disponibil</strong></div><div class="placeholder-row"><span>Bon mediu</span><strong>Calculat automat</strong></div><div class="placeholder-row"><span>Vânzări pe interval orar și mix produse</span><strong>Necesită date suplimentare</strong></div></div></div></section>
+<section id="inventory" class="page"><div class="page-head"><div><div class="eyebrow">Aprovizionare</div><h1>Inventory & Purchasing</h1><p>Inventar, furnizori, achiziții și stocuri critice.</p></div></div><div class="panel"><h2>Funcții planificate</h2><div class="placeholder-list"><div class="placeholder-row"><span>Inventar stocuri</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Management furnizori</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Sugestii de achiziție</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Alerte stoc critic</span><strong>În pregătire</strong></div></div></div></section>
+<section id="waste" class="page"><div class="page-head"><div><div class="eyebrow">Eficiență operațională</div><h1>Waste Management</h1><p>Monitorizarea risipei și a pierderilor operaționale.</p></div></div><div class="panel"><h2>Tipuri de pierderi de urmărit</h2><div class="placeholder-list"><div class="placeholder-row"><span>Produse expirate</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Erori de preparare</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Retururi clienți</span><strong>În pregătire</strong></div><div class="placeholder-row"><span>Total pierderi raportate</span><strong>Disponibil în raportul zilnic</strong></div></div></div></section>
+<section id="operations" class="page"><div class="page-head"><div><div class="eyebrow">Rutina zilnică</div><h1>Daily Operations</h1><p>Checklist orientativ pentru pregătirea unității.</p></div></div><div class="panel"><h2>Checklist de deschidere</h2><div class="insight-list" style="margin-top:15px"><label><input type="checkbox" style="width:auto;margin-right:8px">Verificare echipamente</label><label><input type="checkbox" style="width:auto;margin-right:8px">Verificare igienă</label><label><input type="checkbox" style="width:auto;margin-right:8px">Verificare temperaturi</label><label><input type="checkbox" style="width:auto;margin-right:8px">Verificare stocuri</label><label><input type="checkbox" style="width:auto;margin-right:8px">Pregătire echipă</label><label><input type="checkbox" style="width:auto;margin-right:8px">Verificare proceduri</label></div><p class="small muted">Bifările sunt temporare și nu sunt salvate între sesiuni în această versiune.</p></div></section>
+<section id="ai" class="page"><div class="page-head"><div><div class="eyebrow">Asistență decizională</div><h1>AI Manager</h1><p>Centru de analiză și prioritizare managerială.</p></div></div><div class="panel"><span class="status amber">Modul în dezvoltare</span><h2 style="margin-top:14px">Ce va putea face RestoPilot AI</h2><div class="placeholder-list"><div class="placeholder-row"><span>Identificarea abaterilor</span><strong>Reguli de comparație active</strong></div><div class="placeholder-row"><span>Prioritizarea acțiunilor</span><strong>Recomandări de bază active</strong></div><div class="placeholder-row"><span>Reducerea costurilor</span><strong>În dezvoltare</strong></div><div class="placeholder-row"><span>Rapoarte săptămânale și prognoze</span><strong>În dezvoltare</strong></div></div><p class="small muted">Analiza actuală este bazată pe reguli și calcule locale. Nu este încă conectată la un model AI extern.</p></div></section>
+<footer>RestoPilot AI · Prototip pilot · Datele rămân în acest browser</footer>
 </main>
 </div>
+</div>
+
 <script>
+const STORAGE_KEY = 'restopilot_reports';
+const $ = id => document.getElementById(id);
+const readReports = () => {
+  try {
+    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(value) ? value : [];
+  } catch (error) {
+    return [];
+  }
+};
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+const fmt = value => Number(value || 0).toLocaleString('ro-RO',{minimumFractionDigits:0,maximumFractionDigits:2});
+const money = value => fmt(value) + ' lei';
+const localDate = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
 function showPage(id,btn){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page = $(id); if(page) page.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const active = document.querySelector(`.nav-btn[onclick*="'${id}'"]`);
+  if(active) active.classList.add('active');
+  const label = active ? active.textContent.trim() : id;
+  $('crumbName').textContent = label;
+  $('sidebar').classList.remove('open');
+  if(id==='comparison') loadCompareDates();
+  if(id==='dashboard') refreshDashboard();
 }
-  // RAPORT ZILNIC - RestoPilot AI
+function toggleMenu(){ $('sidebar').classList.toggle('open'); }
 
-const dailyForm = document.getElementById('dailyReportForm');
-
-if (dailyForm) {
-  const dateField = document.getElementById('reportDate');
-  dateField.value = new Date().toISOString().slice(0, 10);
-
-  dailyForm.addEventListener('submit', function(event) {
-    event.preventDefault();
-
-    const date = dateField.value;
-    const sales = Number(document.getElementById('netSales').value);
-    const orders = Number(document.getElementById('orders').value);
-    const food = Number(document.getElementById('foodCost').value);
-    const labor = Number(document.getElementById('laborCost').value);
-    const expenses = Number(document.getElementById('expenses').value);
-    const waste = Number(document.getElementById('waste').value);
-    const observations = document.getElementById('observations').value;
-
-    const foodPercent = sales > 0 ? food / sales * 100 : 0;
-    const laborPercent = sales > 0 ? labor / sales * 100 : 0;
-    const primeCost = foodPercent + laborPercent;
-    const averageCheck = orders > 0 ? sales / orders : 0;
-    const operatingResult = sales - food - labor - expenses;
-
-    const money = value => value.toLocaleString('ro-RO', {
-      style: 'currency',
-      currency: 'RON'
-    });
-
-    const report = {
-      date, sales, orders, food, labor,
-      expenses, waste, observations,
-      foodPercent, laborPercent,
-      primeCost, averageCheck, operatingResult
-    };
-
-    const reports = JSON.parse(
-      localStorage.getItem('restopilot_reports') || '[]'
-    );
-
-    const existing = reports.findIndex(r => r.date === date);
-
-    if (existing >= 0) {
-      reports[existing] = report;
-    } else {
-      reports.push(report);
-    }
-
-    localStorage.setItem(
-      'restopilot_reports',
-      JSON.stringify(reports)
-    );
-showReportHistory();
-    loadCompareDates();
-    document.getElementById('reportResult').innerHTML = `
-      <h3>Raport managerial — ${date}</h3>
-      <p>Vânzări nete: <b>${money(sales)}</b></p>
-      <p>Număr bonuri: <b>${orders}</b></p>
-      <p>Bon mediu: <b>${money(averageCheck)}</b></p>
-<p>Food Cost: <b>${foodPercent.toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</b></p>
-<p>Labor Cost: <b>${laborPercent.toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</b></p>
-<p>Prime Cost: <b>${primeCost.toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</b></p>
-      <p>Rezultat operațional estimativ:
-      <b>${money(operatingResult)}</b></p>
-      <p>Pierderi raportate: <b>${money(waste)}</b></p>
-      <p>Observații: ${observations.replace(/[&<>"']/g, c =>
-        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])
-      )}</p>
-      <p><b>Raport salvat în acest browser.</b></p>
-    `;
-  });
+function renderReport(report){
+  $('reportResult').innerHTML = `
+    <div class="panel" style="margin:18px 0 0;background:#f8faff">
+      <div class="panel-head"><div><h2>Raport generat · ${escapeHTML(report.date)}</h2><p class="panel-sub">Indicatori calculați automat din datele introduse</p></div><span class="status green">Salvat</span></div>
+      <div class="result-grid">
+        <div class="result-tile"><span>Bon mediu</span><strong>${money(report.averageCheck)}</strong></div>
+        <div class="result-tile"><span>Food Cost</span><strong>${fmt(report.foodPercent)}%</strong></div>
+        <div class="result-tile"><span>Labor Cost</span><strong>${fmt(report.laborPercent)}%</strong></div>
+        <div class="result-tile"><span>Prime Cost</span><strong>${fmt(report.primeCost)}%</strong></div>
+        <div class="result-tile"><span>Rezultat operațional estimativ</span><strong>${money(report.operatingResult)}</strong></div>
+        <div class="result-tile"><span>Pierderi raportate</span><strong>${money(report.waste)}</strong></div>
+      </div>
+      <p class="small muted">Rezultatul operațional este calculat ca vânzări minus cost materii prime, cost personal și alte cheltuieli. Pierderile sunt afișate separat și nu sunt scăzute încă o dată. Nu reprezintă profit contabil.</p>
+    </div>`;
 }
-  // ISTORIC RAPOARTE ZILNICE
 
-function showReportHistory() {
-  const history = document.getElementById('reportHistory');
-  if (!history) return;
-
-  const reports = JSON.parse(
-    localStorage.getItem('restopilot_reports') || '[]'
-  );
-
-  if (reports.length === 0) {
-    history.innerHTML = '<p>Nu există încă rapoarte salvate.</p>';
+$('dailyReportForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const sales = Number($('netSales').value);
+  const orders = Number($('orders').value);
+  const food = Number($('foodCost').value);
+  const labor = Number($('laborCost').value);
+  const expenses = Number($('expenses').value);
+  const waste = Number($('waste').value);
+  if([sales,orders,food,labor,expenses,waste].some(v=>!Number.isFinite(v)||v<0)){
+    alert('Verifică valorile introduse. Toate trebuie să fie numere pozitive sau zero.');
     return;
   }
-
-  reports.sort((a, b) => b.date.localeCompare(a.date));
-
-  history.innerHTML = reports.map(report => `
-    <div class="panel">
-      <h4>Raport: ${report.date}</h4>
-      <p>Vânzări: ${Number(report.sales).toFixed(2)} lei</p>
-      <p>Bonuri: ${report.orders}</p>
-  <p>Food Cost: ${Number(report.foodPercent).toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</p>
-<p>Labor Cost: ${Number(report.laborPercent).toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</p>
-<p>Prime Cost: ${Number(report.primeCost).toLocaleString('ro-RO', {maximumFractionDigits: 2})}%</p>
-      <p>Rezultat operațional: ${Number(report.operatingResult).toFixed(2)} lei</p>
-    </div>
-  `).join('');
-}
-
-showReportHistory();
-  // COMPARATIE INTRE DOUA ZILE
-
-function loadCompareDates() {
-  const reports = JSON.parse(
-    localStorage.getItem('restopilot_reports') || '[]'
-  );
-
-  const first = document.getElementById('compareDate1');
-  const second = document.getElementById('compareDate2');
-
-  if (!first || !second) return;
-
-  const options = reports
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .map(r => `<option value="${r.date}">${r.date}</option>`)
-    .join('');
-
-  first.innerHTML = '<option value="">Alege data</option>' + options;
-  second.innerHTML = '<option value="">Alege data</option>' + options;
-}
-
-function compareReports() {
-  const reports = JSON.parse(
-    localStorage.getItem('restopilot_reports') || '[]'
-  );
-
-  const date1 = document.getElementById('compareDate1').value;
-  const date2 = document.getElementById('compareDate2').value;
-  const result = document.getElementById('comparisonResult');
-  const alertsBox = document.getElementById('managerAlerts');
-
-  const a = reports.find(r => r.date === date1);
-  const b = reports.find(r => r.date === date2);
-
-  if (!a || !b) {
-    result.innerHTML = '<p>Alege două zile pentru comparație.</p>';
-    return;
-  }
-
-  if (date1 === date2) {
-    result.innerHTML = '<p>Alege două zile diferite.</p>';
-    return;
-  }
-
-  const number = value => Number(value || 0).toLocaleString('ro-RO', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
-  });
-
-  const money = value => number(value) + ' lei';
-
-  const signed = value =>
-    (value > 0 ? '+' : '') + number(value);
-
-  const percentChange = (current, previous) => {
-    if (previous === 0) return 'nu poate fi calculată';
-    return signed((current - previous) / Math.abs(previous) * 100) + '%';
+  const date = $('reportDate').value;
+  const foodPercent = sales>0 ? food/sales*100 : 0;
+  const laborPercent = sales>0 ? labor/sales*100 : 0;
+  const report = {
+    date,sales,orders,food,labor,expenses,waste,
+    observations:$('observations').value,
+    foodPercent,laborPercent,primeCost:foodPercent+laborPercent,
+    averageCheck:orders>0?sales/orders:0,
+    operatingResult:sales-food-labor-expenses
   };
-
-  const averageA = a.orders > 0 ? a.sales / a.orders : 0;
-  const averageB = b.orders > 0 ? b.sales / b.orders : 0;
-
-  const salesDiff = b.sales - a.sales;
-  const ordersDiff = b.orders - a.orders;
-  const averageDiff = averageB - averageA;
-  const foodDiff = b.foodPercent - a.foodPercent;
-  const laborDiff = b.laborPercent - a.laborPercent;
-  const wasteDiff = Number(b.waste || 0) - Number(a.waste || 0);
-  const resultDiff = b.operatingResult - a.operatingResult;
-
-  const alerts = [];
-  const recommendations = [];
-
-  if (salesDiff < 0) {
-    alerts.push('Vânzările au scăzut cu ' + money(Math.abs(salesDiff)) +
-      ' (' + percentChange(b.sales, a.sales) + ').');
-
-    recommendations.push(
-      'Analizează traficul de clienți, intervalele cu vânzări reduse, disponibilitatea produselor și promoțiile active.'
-    );
-  } else if (salesDiff > 0) {
-    alerts.push('Vânzările au crescut cu ' + money(salesDiff) +
-      ' (' + percentChange(b.sales, a.sales) + ').');
-  }
-
-  if (ordersDiff < 0) {
-    alerts.push('Numărul de bonuri a scăzut cu ' +
-      number(Math.abs(ordersDiff)) + '.');
-
-    recommendations.push(
-      'Verifică numărul de clienți și evoluția comenzilor pe intervale orare.'
-    );
-  }
-
-  if (averageDiff < 0) {
-    alerts.push('Bonul mediu a scăzut cu ' + money(Math.abs(averageDiff)) + '.');
-
-    recommendations.push(
-      'Analizează structura comenzilor și posibilitatea de recomandare a produselor complementare.'
-    );
-  }
-
-  if (foodDiff > 0) {
-    alerts.push('Food Cost a crescut cu ' + number(foodDiff) +
-      ' puncte procentuale.');
-
-    recommendations.push(
-      'Verifică rețetele, gramajele, porționarea, prețurile de achiziție și consumurile înregistrate.'
-    );
-  }
-
-  if (laborDiff > 0) {
-    alerts.push('Labor Cost a crescut cu ' + number(laborDiff) +
-      ' puncte procentuale.');
-
-    recommendations.push(
-      'Compară orele lucrate, programarea personalului și volumul de activitate.'
-    );
-  }
-
-  if (wasteDiff > 0) {
-    alerts.push('Pierderile au crescut cu ' + money(wasteDiff) + '.');
-
-    recommendations.push(
-      'Identifică produsele și procesele care generează pierderi și verifică metodele de depozitare și preparare.'
-    );
-  }
-
-  if (resultDiff < 0) {
-    alerts.push('Rezultatul operațional estimativ a scăzut cu ' +
-      money(Math.abs(resultDiff)) + '.');
-
-    recommendations.push(
-      'Verifică împreună evoluția vânzărilor, costurilor și cheltuielilor operaționale.'
-    );
-  }
-
-  const metric = (label, oldValue, newValue, diff, unit, explanation) => `
-    <div class="panel">
-      <h4>${label}</h4>
-      <p>Ziua de referință: <strong>${oldValue}${unit}</strong></p>
-      <p>Ziua analizată: <strong>${newValue}${unit}</strong></p>
-      <p>Diferență: <strong>${signed(diff)}${unit}</strong></p>
-      <p>${explanation}</p>
-    </div>
-  `;
-
-  result.innerHTML = `
-    <h3>Analiză comparativă managerială</h3>
-    <p>Ziua de referință: <strong>${date1}</strong></p>
-    <p>Ziua analizată: <strong>${date2}</strong></p>
-
-    ${metric(
-      'Vânzări nete',
-      money(a.sales),
-      money(b.sales),
-      salesDiff,
-      ' lei',
-      'Evoluție relativă: ' + percentChange(b.sales, a.sales) +
-      '. Această variație arată schimbarea încasărilor nete față de ziua de referință.'
-    )}
-
-    ${metric(
-      'Număr bonuri',
-      number(a.orders),
-      number(b.orders),
-      ordersDiff,
-      '',
-      'Indică evoluția numărului de tranzacții înregistrate.'
-    )}
-
-    ${metric(
-      'Bon mediu',
-      money(averageA),
-      money(averageB),
-      averageDiff,
-      ' lei',
-      'Arată valoarea medie a unei tranzacții. O scădere poate indica modificări în structura comenzilor.'
-    )}
-
-    ${metric(
-      'Food Cost',
-      number(a.foodPercent),
-      number(b.foodPercent),
-      foodDiff,
-      '%',
-      'Diferența este exprimată în puncte procentuale și arată modificarea ponderii costului materiilor prime în vânzări.'
-    )}
-
-    ${metric(
-      'Labor Cost',
-      number(a.laborPercent),
-      number(b.laborPercent),
-      laborDiff,
-      '%',
-      'Diferența este exprimată în puncte procentuale și arată modificarea ponderii costului personalului în vânzări.'
-    )}
-
-    ${metric(
-      'Pierderi',
-      money(a.waste),
-      money(b.waste),
-      wasteDiff,
-      ' lei',
-      'Arată diferența dintre pierderile raportate în cele două zile.'
-    )}
-
-    ${metric(
-      'Rezultat operațional estimativ',
-      money(a.operatingResult),
-      money(b.operatingResult),
-      resultDiff,
-      ' lei',
-      'Calculat ca vânzări minus cost materii prime, cost personal și alte cheltuieli operaționale. Nu reprezintă profit contabil.'
-    )}
-  `;
-
-  if (alerts.length === 0) {
-    alerts.push('Nu au fost identificate deteriorări ale indicatorilor analizați.');
-  }
-
-  alertsBox.innerHTML = `
-    <h3>Constatări manageriale</h3>
-    ${alerts.map(item => `<p>• ${item}</p>`).join('')}
-
-    <h3>Recomandări de acțiune</h3>
-    ${
-      recommendations.length
-        ? recommendations.map((item, index) =>
-            `<p><strong>${index + 1}.</strong> ${item}</p>`
-          ).join('')
-        : '<p>Continuă monitorizarea indicatorilor și menține practicile care au generat rezultatele favorabile.</p>'
-    }
-
-    <p><em>Notă: recomandările indică verificări necesare. Cauzele exacte trebuie confirmate prin date operaționale.</em></p>
-  `;
+  const reports = readReports();
+  const index = reports.findIndex(r=>r.date===date);
+  if(index>=0) reports[index]=report; else reports.push(report);
+  reports.sort((a,b)=>a.date.localeCompare(b.date));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(reports));
+  renderReport(report); showReportHistory(); loadCompareDates(); refreshDashboard();
+});
+function showReportHistory(){
+  const reports=readReports().sort((a,b)=>b.date.localeCompare(a.date));
+  $('reportCount').textContent = `${reports.length} ${reports.length===1?'raport':'rapoarte'}`;
+  if(!reports.length){$('reportHistory').className='empty';$('reportHistory').textContent='Nu există încă rapoarte salvate.';return;}
+  $('reportHistory').className='table-wrap';
+  $('reportHistory').innerHTML=`<table><thead><tr><th>Data</th><th>Vânzări</th><th>Bonuri</th><th>Food Cost</th><th>Labor Cost</th><th>Rezultat estimativ</th></tr></thead><tbody>${reports.map(r=>`<tr><td>${escapeHTML(r.date)}</td><td>${money(r.sales)}</td><td>${fmt(r.orders)}</td><td>${fmt(r.foodPercent)}%</td><td>${fmt(r.laborPercent)}%</td><td>${money(r.operatingResult)}</td></tr>`).join('')}</tbody></table>`;
 }
-
-loadCompareDates();
+function loadCompareDates(){
+  const reports=readReports().sort((a,b)=>b.date.localeCompare(a.date));
+  ['compareDate1','compareDate2'].forEach(id=>{
+    const select=$(id); if(!select)return;
+    const previous=select.value;
+    select.innerHTML='<option value="">Alege data</option>'+reports.map(r=>`<option value="${escapeHTML(r.date)}">${escapeHTML(r.date)}</option>`).join('');
+    if(reports.some(r=>r.date===previous))select.value=previous;
+  });
+}
+function metricCard(title,oldValue,newValue,diff,unit,description,goodWhenUp=true){
+  const improved = diff===0 ? null : (diff>0)===goodWhenUp;
+  const cls=diff===0?'neutral':(improved?'good':'bad');
+  const label=diff===0?'Fără schimbare':`${diff>0?'+':''}${fmt(diff)}${unit}`;
+  let interpretation;
+  if(diff===0) interpretation='Indicatorul a rămas la același nivel față de ziua de referință.';
+  else if(improved) interpretation='Evoluție favorabilă pentru acest indicator. Verifică dacă îmbunătățirea poate fi menținută.';
+  else interpretation='Evoluție nefavorabilă care merită verificată. Diferența semnalează o schimbare, nu stabilește singură cauza.';
+  return `<article class="metric-card"><div class="metric-head"><div><div class="metric-title">${title}</div><div class="metric-desc">${description}</div></div><span class="delta ${cls}">${label}</span></div><div class="metric-values"><span>Referință<strong>${oldValue}</strong></span><span>Analizată<strong>${newValue}</strong></span></div><div class="interpretation">${interpretation}</div></article>`;
+}
+function compareReports(){
+  const reports=readReports();
+  const date1=$('compareDate1').value,date2=$('compareDate2').value;
+  const result=$('comparisonResult'),alertsBox=$('managerAlerts'),recsBox=$('managerRecommendations');
+  const a=reports.find(r=>r.date===date1),b=reports.find(r=>r.date===date2);
+  if(!a||!b){result.innerHTML='<div class="empty">Alege două zile pentru comparație.</div>';return;}
+  if(date1===date2){result.innerHTML='<div class="empty">Alege două zile diferite. Prima este referința, a doua este ziua analizată.</div>';return;}
+  const averageA=Number(a.orders)>0?Number(a.sales)/Number(a.orders):0;
+  const averageB=Number(b.orders)>0?Number(b.sales)/Number(b.orders):0;
+  const diffs={
+    sales:Number(b.sales)-Number(a.sales),orders:Number(b.orders)-Number(a.orders),
+    average:averageB-averageA,food:Number(b.foodPercent)-Number(a.foodPercent),
+    labor:Number(b.laborPercent)-Number(a.laborPercent),
+    waste:Number(b.waste||0)-Number(a.waste||0),
+    operating:Number(b.operatingResult)-Number(a.operatingResult)
+  };
+  const alerts=[],recommendations=[];
+  const add=(level,title,detail,action)=>{alerts.push({level,title,detail});if(action)recommendations.push({level,action});};
+  if(diffs.sales<0)add('high','Vânzările nete au scăzut',`Scădere de ${money(Math.abs(diffs.sales))} (${fmt(a.sales)>0?fmt(diffs.sales/Math.abs(a.sales)*100)+'%':'variație procentuală indisponibilă'}).`,'Verifică traficul de clienți, intervalele orare, disponibilitatea produselor și promoțiile active.');
+  else if(diffs.sales>0)add('good','Vânzările nete au crescut',`Creștere de ${money(diffs.sales)} față de ziua de referință.`,'Identifică intervalele și produsele care au contribuit la creștere și verifică dacă rezultatul este repetabil.');
+  if(diffs.orders<0)add('medium','Numărul de bonuri a scăzut',`S-au înregistrat cu ${fmt(Math.abs(diffs.orders))} bonuri mai puțin.`,'Compară traficul și numărul comenzilor pe intervale orare; verifică eventuale cauze operaționale.');
+  if(diffs.average<0)add('medium','Bonul mediu a scăzut',`Valoarea medie a unei tranzacții a scăzut cu ${money(Math.abs(diffs.average))}.`,'Analizează mixul de produse, mărimea comenzilor și oportunitățile de vânzare complementară.');
+  if(diffs.food>0)add('high','Food Cost a crescut',`Ponderea costului materiilor prime a crescut cu ${fmt(diffs.food)} puncte procentuale.`,'Verifică rețetele, gramajele, porționarea, prețurile de achiziție și consumurile înregistrate.');
+  else if(diffs.food<0)add('good','Food Cost s-a redus',`Ponderea costului materiilor prime a scăzut cu ${fmt(Math.abs(diffs.food))} puncte procentuale.`,'Verifică dacă reducerea provine din control mai bun al consumului și dacă standardele de calitate au fost menținute.');
+  if(diffs.labor>0)add('medium','Labor Cost a crescut',`Ponderea costului personalului a crescut cu ${fmt(diffs.labor)} puncte procentuale.`,'Compară orele lucrate, programarea turelor și volumul de activitate din ziua analizată.');
+  else if(diffs.labor<0)add('good','Labor Cost s-a redus',`Ponderea costului personalului a scăzut cu ${fmt(Math.abs(diffs.labor))} puncte procentuale.`,'Verifică dacă programarea echipei a rămas adecvată și dacă nivelul serviciului nu a fost afectat.');
+  if(diffs.waste>0)add('high','Pierderile raportate au crescut',`Creștere de ${money(diffs.waste)}.`,'Identifică produsele și procesele care generează pierderi; verifică depozitarea, prepararea și retururile.');
+  if(diffs.operating<0)add('high','Rezultatul operațional estimativ a scăzut',`Scădere de ${money(Math.abs(diffs.operating))}.`,'Analizează împreună vânzările, costurile materiilor prime, costul personalului și celelalte cheltuieli.');
+  else if(diffs.operating>0)add('good','Rezultatul operațional estimativ a crescut',`Creștere de ${money(diffs.operating)}.`,'Verifică ce factori au generat îmbunătățirea și urmărește menținerea lor.');
+  const severity=alerts.some(x=>x.level==='high')?'Atenție ridicată':alerts.some(x=>x.level==='medium')?'Necesită monitorizare':'Evoluție stabilă sau favorabilă';
+  const severityClass=alerts.some(x=>x.level==='high')?'red':alerts.some(x=>x.level==='medium')?'amber':'green';
+  result.innerHTML=`<div class="panel"><div class="panel-head"><div><div class="eyebrow">Rezumatul comparației</div><h2>${escapeHTML(date1)} <span class="muted">→</span> ${escapeHTML(date2)}</h2><p class="panel-sub">Prima zi este reperul; a doua zi este evaluată față de aceasta.</p></div><span class="status ${severityClass}">${severity}</span></div>
+    <div class="result-grid"><div class="result-tile"><span>Variație vânzări</span><strong>${diffs.sales>0?'+':''}${money(diffs.sales)}</strong></div><div class="result-tile"><span>Variație bonuri</span><strong>${diffs.orders>0?'+':''}${fmt(diffs.orders)}</strong></div><div class="result-tile"><span>Variație rezultat estimativ</span><strong>${diffs.operating>0?'+':''}${money(diffs.operating)}</strong></div></div>
+    <div class="metric-list">
+      ${metricCard('Vânzări nete',money(a.sales),money(b.sales),diffs.sales,' lei','Schimbarea încasărilor nete.',true)}
+      ${metricCard('Număr bonuri',fmt(a.orders),fmt(b.orders),diffs.orders,'','Schimbarea numărului de tranzacții.',true)}
+      ${metricCard('Bon mediu',money(averageA),money(averageB),diffs.average,' lei','Valoarea medie a unei tranzacții.',true)}
+      ${metricCard('Food Cost',fmt(a.foodPercent)+'%',fmt(b.foodPercent)+'%',diffs.food,' pp','Ponderea costului materiilor prime în vânzări.',false)}
+      ${metricCard('Labor Cost',fmt(a.laborPercent)+'%',fmt(b.laborPercent)+'%',diffs.labor,' pp','Ponderea costului personalului în vânzări.',false)}
+      ${metricCard('Pierderi',money(a.waste),money(b.waste),diffs.waste,' lei','Diferența dintre pierderile raportate.',false)}
+      ${metricCard('Rezultat operațional estimativ',money(a.operatingResult),money(b.operatingResult),diffs.operating,' lei','Vânzări minus materii prime, personal și alte cheltuieli operaționale.',true)}
+    </div><p class="small muted" style="margin-top:16px">Interpretarea este orientativă. O variație nu dovedește singură cauza. Rezultatul operațional este estimativ, nu profit contabil. Pierderile sunt raportate separat și nu sunt scăzute din nou.</p></div>`;
+  if(!alerts.length)alerts.push({level:'good',title:'Nu au fost identificate deteriorări în indicatorii urmăriți',detail:'Valorile comparate sunt stabile sau au evoluat favorabil.'});
+  alertsBox.className='insight-list';
+  alertsBox.innerHTML=alerts.map(x=>`<div class="insight"><span class="priority ${x.level==='high'?'high':x.level==='medium'?'medium':'low'}">${x.level==='high'?'Prioritate ridicată':x.level==='medium'?'De monitorizat':'Favorabil'}</span><strong>${escapeHTML(x.title)}</strong><p>${escapeHTML(x.detail)}</p></div>`).join('');
+  recsBox.className='insight-list';
+  recsBox.innerHTML=recommendations.length?recommendations.map((x,i)=>`<div class="insight"><span class="priority ${x.level==='high'?'high':x.level==='medium'?'medium':'low'}">Acțiunea ${i+1}</span><p>${escapeHTML(x.action)}</p></div>`).join(''):'<div class="empty">Nu sunt necesare acțiuni corective pe baza indicatorilor comparați. Continuă monitorizarea.</div>';
+}
+function refreshDashboard(){
+  const reports=readReports().sort((a,b)=>b.date.localeCompare(a.date));
+  if(!reports.length)return;
+  const r=reports[0];
+  $('dashSales').textContent=money(r.sales);$('dashFood').textContent=fmt(r.foodPercent)+'%';
+  $('dashLabor').textContent=fmt(r.laborPercent)+'%';$('dashResult').textContent=money(r.operatingResult);
+  $('dashboardRecent').className='table-wrap';
+  $('dashboardRecent').innerHTML=`<table><thead><tr><th>Data</th><th>Vânzări</th><th>Food Cost</th><th>Rezultat</th></tr></thead><tbody>${reports.slice(0,5).map(x=>`<tr><td>${escapeHTML(x.date)}</td><td>${money(x.sales)}</td><td>${fmt(x.foodPercent)}%</td><td>${money(x.operatingResult)}</td></tr>`).join('')}</tbody></table>`;
+}
+$('reportDate').value=localDate();
+showReportHistory();loadCompareDates();refreshDashboard();
 </script>
 </body>
 </html>
