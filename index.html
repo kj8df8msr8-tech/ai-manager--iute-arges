@@ -5,39 +5,179 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RestoPilot AI</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f5f7;color:#20242b}
-header{background:#17191d;color:white;padding:22px 28px}
-header h1{margin:0;font-size:26px}
-header p{margin:7px 0 0;color:#c5c7cb}
-.container{display:flex;min-height:100vh}
-nav{width:230px;background:#22252a;padding:20px 12px;color:white}
-nav button{display:block;width:100%;padding:13px;margin:5px 0;background:transparent;color:#ddd;border:0;text-align:left;border-radius:8px;cursor:pointer;font-size:15px}
-nav button:hover,nav button.active{background:#e32620;color:white}
-main{flex:1;padding:25px;min-width:0}
-.demo{background:#fff3cd;color:#755600;padding:12px;border-radius:8px;margin-bottom:20px;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #00000008}
-.card h3{margin:0;color:#777;font-size:14px;font-weight:normal}
-.value{font-size:26px;font-weight:bold;margin:12px 0}
-.sub{font-size:13px;color:#777}
-.section{margin-top:22px}
-.section h2{font-size:20px}
-.panel{background:white;border-radius:12px;padding:20px;margin-top:12px}
-.alert{padding:12px;margin:8px 0;border-radius:8px;background:#f4f5f7}
-.red{border-left:4px solid #e32620}
-.green{border-left:4px solid #27965b}
-button.action{background:#e32620;color:white;padding:10px 15px;border:0;border-radius:8px;cursor:pointer}
-table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:12px;border-bottom:1px solid #eee}
-.page{display:none}
-.page.active{display:block}
-@media(max-width:700px){
-.container{display:block}
-nav{width:100%;display:flex;overflow-x:auto;padding:8px}
-nav button{min-width:135px;margin:3px}
-main{padding:15px}
+
+* {
+  box-sizing: border-box;
 }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f3f6fb;
+  color: #1e293b;
+  line-height: 1.6;
+}
+
+header {
+  background: #ffffff;
+  color: #172554;
+  padding: 28px 35px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+header p {
+  margin: 5px 0 0;
+  color: #64748b;
+}
+
+nav {
+  background: #ffffff;
+  padding: 12px 25px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+nav button {
+  background: #f1f5f9;
+  color: #334155;
+  border: 0;
+  padding: 10px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+nav button:hover,
+nav button.active {
+  background: #1d4ed8;
+  color: white;
+}
+
+.page {
+  display: none;
+  padding: 28px;
+  max-width: 1400px;
+  margin: auto;
+}
+
+.page.active {
+  display: block;
+}
+
+.section,
+.panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+h2 {
+  color: #172554;
+  margin-top: 0;
+}
+
+h3 {
+  color: #1e40af;
+}
+
+label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 600;
+  color: #334155;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1e293b;
+  font: inherit;
+  margin-bottom: 8px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+button,
+.action {
+  cursor: pointer;
+}
+
+button.action,
+.action {
+  background: #2563eb;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 20px;
+  font-weight: 700;
+}
+
+button.action:hover,
+.action:hover {
+  background: #1d4ed8;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+th {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+@media (max-width: 700px) {
+  header {
+    padding: 20px;
+  }
+
+  .page {
+    padding: 15px;
+  }
+
+  nav {
+    padding: 12px;
+  }
+
+  nav button {
+    flex: 1 1 45%;
+  }
+
+  .section,
+  .panel {
+    padding: 16px;
+  }
+}
+
 </style>
 </head>
 <body>
