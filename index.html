@@ -875,5 +875,100 @@ document.getElementById('newVatFrom').value=localDate();
 loadFinancialThresholdInputs();renderChannelInputs();renderChannelSettings();renderVatRateSettings();renderDailyVatInputs();renderHistory();loadCompareDates();renderSummaries();document.getElementById('foodIngredientDate').value=localDate();document.getElementById('foodYieldDate').value=localDate();addFoodQuickRow();renderFoodModule();
 document.getElementById('laborPayrollMonth').value=localDate().slice(0,7);document.getElementById('laborTimeDate').value=localDate();laborRender();document.getElementById('laborPayrollEmployee').addEventListener('change',()=>{const e=laborGetEmployee(document.getElementById('laborPayrollEmployee').value);if(e)document.getElementById('laborCalcGross').value=e.gross;});
 document.getElementById('invDate').value=localDate();document.getElementById('recipeSaleDate').value=localDate();document.getElementById('invMoveDate').value=localDate();document.getElementById('invCountDate').value=localDate();['offerDate','poDate','receiveDate','invSupplierInvoiceDate'].forEach(id=>document.getElementById(id).value=localDate());procRender();inventoryRender();
+
+// OPERAȚIUNI ZILNICE — unități și calcule cantități
+(function initOperationsQuantities() {
+  const units = [
+    ["kg", "kg"],
+    ["g", "grame (g)"],
+    ["l", "litri (l)"],
+    ["ml", "mililitri (ml)"],
+    ["buc", "bucăți"],
+    ["portii", "porții"],
+    ["recipiente", "recipiente"],
+    ["baxuri", "baxuri"]
+  ];
+
+  document.querySelectorAll("#operations .panel .field-grid").forEach(grid => {
+    const fields = [...grid.children];
+    if (fields.length !== 4) return;
+
+    const quantities = fields.slice(0, 3).map(field =>
+      field.querySelector('input[type="number"]')
+    );
+    const unitInput = fields[3].querySelector('input[type="text"]');
+
+    if (!quantities.every(Boolean) || !unitInput) return;
+    if (grid.dataset.operationsReady === "true") return;
+
+    grid.dataset.operationsReady = "true";
+
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Unitate de măsură");
+
+    units.forEach(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.appendChild(option);
+    });
+
+    fields[3].replaceChild(select, unitInput);
+
+    function addResult(label, attribute) {
+      const wrapper = document.createElement("div");
+      const title = document.createElement("label");
+      const result = document.createElement("strong");
+
+      title.textContent = label;
+      result.setAttribute(attribute, "");
+      result.textContent = "—";
+
+      wrapper.append(title, result);
+      grid.appendChild(wrapper);
+    }
+
+    addResult("Cantitate rămasă în secție", "data-ops-remaining");
+    addResult("Diferență față de plan", "data-ops-difference");
+
+    function calculate() {
+      const planned = Number(quantities[0].value || 0);
+      const prepared = Number(quantities[1].value || 0);
+      const sent = Number(quantities[2].value || 0);
+      const unit = select.value;
+
+      const remaining = prepared - sent;
+      const difference = prepared - planned;
+
+      const remainingBox = grid.querySelector("[data-ops-remaining]");
+      const differenceBox = grid.querySelector("[data-ops-difference]");
+
+      remainingBox.textContent = `${remaining.toLocaleString("ro-RO")} ${unit}`;
+
+      if (difference < 0) {
+        differenceBox.textContent =
+          `Lipsă ${Math.abs(difference).toLocaleString("ro-RO")} ${unit}`;
+        differenceBox.style.color = "#c43c43";
+      } else if (difference > 0) {
+        differenceBox.textContent =
+          `Surplus ${difference.toLocaleString("ro-RO")} ${unit}`;
+        differenceBox.style.color = "#16845b";
+      } else {
+        differenceBox.textContent = `Conform planului (${unit})`;
+        differenceBox.style.color = "#16845b";
+      }
+
+      remainingBox.style.color = remaining < 0 ? "#c43c43" : "#16845b";
+    }
+
+    [...quantities, select].forEach(field => {
+      field.addEventListener("input", calculate);
+      field.addEventListener("change", calculate);
+    });
+
+    calculate();
+  });
+})();
+
 </script>
 </body></html>
