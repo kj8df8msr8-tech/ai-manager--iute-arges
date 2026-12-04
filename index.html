@@ -237,7 +237,140 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <h4>Istoric consum calculat din vânzări</h4><div id="recipeSaleHistory"></div></div>
 </section>
 <section id="waste" class="page"><h2>Managementul pierderilor</h2><div class="panel"><p>Pierderile raportate sunt păstrate separat în raport și nu sunt scăzute a doua oară din rezultatul operațional.</p></div></section>
-<section id="operations" class="page"><h2>Operațiuni zilnice</h2><div class="panel"><p>Checklist operațional — pregătire pentru deschidere.</p><div class="kpi-line"><span>Verificare echipamente</span><input type="checkbox" style="width:auto"></div><div class="kpi-line"><span>Verificare igienă</span><input type="checkbox" style="width:auto"></div><div class="kpi-line"><span>Verificare temperaturi</span><input type="checkbox" style="width:auto"></div><div class="kpi-line"><span>Verificare stocuri</span><input type="checkbox" style="width:auto"></div><div class="kpi-line"><span>Pregătire echipă</span><input type="checkbox" style="width:auto"></div></div></section>
+
+<section id="operations" class="page">
+  <h2>Operațiuni zilnice</h2>
+
+  <div class="panel">
+    <h3>1. Deschidere</h3>
+    <p class="muted">Verificarea restaurantului și pregătirea produselor înainte de începerea programului.</p>
+
+    <h4>Verificări generale</h4>
+    <div class="kpi-line"><span>Verificare echipamente și aparatură</span><input type="checkbox" style="width:auto"></div>
+    <div class="kpi-line"><span>Verificare igienă și curățenie</span><input type="checkbox" style="width:auto"></div>
+    <div class="kpi-line"><span>Verificare temperaturi frigidere și congelatoare</span><input type="checkbox" style="width:auto"></div>
+    <div class="kpi-line"><span>Verificare stocuri și materii prime</span><input type="checkbox" style="width:auto"></div>
+    <div class="kpi-line"><span>Verificare pregătire echipă</span><input type="checkbox" style="width:auto"></div>
+    <div class="kpi-line"><span>Verificare casă și POS</span><input type="checkbox" style="width:auto"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Verificarea calității și pregătirea produselor</h3>
+    <p class="hint">Înregistrează cantitățile planificate, pregătite și trimise către fiecare zonă. Verifică gustul, aspectul și calitatea înainte de servire.</p>
+
+    <div class="panel">
+      <h4>Bucătărie – ciorbe și feluri principale</h4>
+      <div class="kpi-line"><span>Gust și calitate verificate</span><input type="checkbox" style="width:auto"></div>
+      <div class="field-grid">
+        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / litri / kg"></div>
+      </div>
+      <label>Observații / produse neconforme</label>
+      <input type="text" placeholder="Notează problemele constatate">
+    </div>
+
+    <div class="panel">
+      <h4>Kebab</h4>
+      <div class="kpi-line"><span>Gust, aspect și calitate verificate</span><input type="checkbox" style="width:auto"></div>
+      <div class="field-grid">
+        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / kg"></div>
+      </div>
+      <label>Observații / produse neconforme</label>
+      <input type="text" placeholder="Notează problemele constatate">
+    </div>
+
+    <div class="panel">
+      <h4>Burgeri</h4>
+      <div class="kpi-line"><span>Gust, aspect și calitate verificate</span><input type="checkbox" style="width:auto"></div>
+      <div class="field-grid">
+        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / bucăți"></div>
+      </div>
+      <label>Observații / produse neconforme</label>
+      <input type="text" placeholder="Notează problemele constatate">
+    </div>
+
+    <div class="panel">
+      <h4>Garnituri și prăjire</h4>
+      <div class="kpi-line"><span>Calitate, prospețime și ulei verificate</span><input type="checkbox" style="width:auto"></div>
+      <div class="field-grid">
+        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / kg"></div>
+      </div>
+      <label>Observații / produse neconforme</label>
+      <input type="text" placeholder="Notează problemele constatate">
+    </div>
+
+    <div class="panel">
+      <h4>Salate</h4>
+      <div class="kpi-line"><span>Prospețime, aspect și calitate verificate</span><input type="checkbox" style="width:auto"></div>
+      <div class="field-grid">
+        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / kg"></div>
+      </div>
+      <label>Observații / produse neconforme</label>
+      <input type="text" placeholder="Notează problemele constatate">
+    </div>
+
+    <div class="panel">
+      <h4>Sosuri</h4>
+      <div class="kpi-line"><span>Gust, consistență și calitate verificate</span><input type="checkbox" style="width:auto"></div>
+      <div class="field-grid">
+        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
+        <div><label>Unitate de măsură</label><input type="text" placeholder="litri / kg / recipiente"></div>
+      </div>
+      <label>Observații / produse neconforme</label>
+      <input type="text" placeholder="Notează problemele constatate">
+    </div>
+
+    <div class="panel">
+      <h4>Băuturi</h4>
+      <div class="kpi-line"><span>Sortiment, cantitate și temperatură verificate</span><input type="checkbox" style="width:auto"></div>
+      <div class="field-grid">
+        <div><label>Cantitate planificată</label><input type="number" min="0" step="1" placeholder="0"></div>
+        <div><label>Cantitate pregătită</label><input type="number" min="0" step="1" placeholder="0"></div>
+        <div><label>Cantitate trimisă</label><input type="number" min="0" step="1" placeholder="0"></div>
+        <div><label>Unitate de măsură</label><input type="text" placeholder="bucăți / baxuri"></div>
+      </div>
+      <label>Observații</label>
+      <input type="text" placeholder="Notează lipsurile sau problemele">
+    </div>
+
+    <div class="panel">
+      <h4>Depozit și camere frigorifice</h4>
+      <div class="kpi-line"><span>Ordine, temperaturi și depozitare corectă</span><input type="checkbox" style="width:auto"></div>
+      <div class="kpi-line"><span>Termene de valabilitate verificate</span><input type="checkbox" style="width:auto"></div>
+      <label>Observații</label>
+      <input type="text" placeholder="Notează lipsurile sau problemele">
+    </div>
+
+    <div class="panel">
+      <h4>Casă / POS</h4>
+      <div class="kpi-line"><span>POS funcțional și conectat</span><input type="checkbox" style="width:auto"></div>
+      <div class="kpi-line"><span>Casa de marcat și fondul de casă verificate</span><input type="checkbox" style="width:auto"></div>
+    </div>
+
+    <div class="panel">
+      <h4>Grupuri sanitare</h4>
+      <div class="kpi-line"><span>Curățenie și igienizare verificate</span><input type="checkbox" style="width:auto"></div>
+      <div class="kpi-line"><span>Consumabile disponibile</span><input type="checkbox" style="width:auto"></div>
+    </div>
+  </div>
+</section>
+
 <section id="settings" class="page"><h2>Configurare restaurant</h2><p class="muted">Configurează canalele de vânzare și cotele TVA aplicabile restaurantului.</p>
 <div class="panel"><h3>Canale de vânzare</h3><div id="channelSettings" class="channel-list"></div><div class="actions"><button class="btn" type="button" onclick="saveChannelSettings()">Salvează configurarea</button><button class="btn secondary" type="button" onclick="restoreDefaultChannels()">Restabilește cele 3 categorii</button></div><div id="settingsMessage" aria-live="polite"></div></div>
 <div class="panel"><h3>Administrare TVA</h3><p class="hint">Cotele sunt configurabile. Adaugă o cotă nouă cu data intrării în vigoare; nu modifica o cotă deja folosită în rapoarte. Păstrează perioadele istorice pentru a putea înregistra sau consulta corect datele vechi.</p><div id="vatRateList"></div><hr><h4>Adaugă o cotă TVA</h4><div class="field-grid"><div><label for="newVatRate">Cotă TVA (%)</label><input id="newVatRate" type="number" min="0" max="100" step="0.01" placeholder="Ex. 11"></div><div><label for="newVatFrom">Valabilă de la</label><input id="newVatFrom" type="date"></div><div><label for="newVatTo">Valabilă până la (opțional)</label><input id="newVatTo" type="date"></div></div><div class="actions"><button class="btn" type="button" onclick="addVatRate()">Adaugă cota TVA</button></div><div id="vatSettingsMessage" aria-live="polite"></div></div>
