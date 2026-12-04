@@ -46,6 +46,9 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 @media(max-width:780px){.food-item-row{grid-template-columns:1fr 1fr}.food-item-row .food-remove{grid-column:2}}
 
 @media(max-width:780px){.layout{display:block}nav{width:100%;display:flex;overflow-x:auto;gap:5px;padding:8px}nav .nav-label{display:none}nav button{white-space:nowrap;width:auto;min-width:max-content;margin:0}main{padding:16px}.field-grid{grid-template-columns:1fr}header{padding:18px}}
+
+.ops-zone{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fcfdff}.ops-zone h4{margin:0 0 8px}.ops-product-row{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(4,minmax(85px,.7fr)) minmax(100px,.8fr) 42px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.ops-product-row label{font-size:11px;margin:0 0 4px}.ops-product-row input,.ops-product-row select{padding:8px;font-size:13px}.ops-product-row .ops-product-name{min-width:0}.ops-row-result{font-size:12px;color:var(--muted);padding:5px 0}.ops-check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.ops-check input{width:auto}.loss-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.loss-summary .food-stat{margin:0}.ops-phase{display:block}
+@media(max-width:900px){.ops-product-row{grid-template-columns:1fr 1fr}.ops-product-row .ops-product-name{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -78,7 +81,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div><label for="foodCost">Cost materii prime (lei)</label><input type="number" id="foodCost" min="0" step="0.01" required></div>
 <div><label for="laborCost">Cost personal (lei)</label><input type="number" id="laborCost" min="0" step="0.01" required></div>
 <div><label for="expenses">Alte cheltuieli operaționale (lei)</label><input type="number" id="expenses" min="0" step="0.01" required></div>
-<div><label for="waste">Pierderi raportate (lei)</label><input type="number" id="waste" min="0" step="0.01" required></div>
+<div><label for="wasteAmount">Pierderi raportate (lei)</label><input type="number" id="wasteAmount" min="0" step="0.01" required></div>
 </div>
 <hr>
 <h3>Vânzări cu TVA pe cote</h3>
@@ -236,141 +239,49 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div class="actions"><button class="btn secondary" type="button" onclick="recipeSalePreview()">Calculează consumul</button><button class="btn" type="button" onclick="recipeSalePost()">Confirmă și scade din stoc</button></div><div id="recipeSaleMessage" aria-live="polite"></div>
 <h4>Istoric consum calculat din vânzări</h4><div id="recipeSaleHistory"></div></div>
 </section>
-<section id="waste" class="page"><h2>Managementul pierderilor</h2><div class="panel"><p>Pierderile raportate sunt păstrate separat în raport și nu sunt scăzute a doua oară din rezultatul operațional.</p></div></section>
-
-<section id="operations" class="page">
-  <h2>Operațiuni zilnice</h2>
-
-  <div class="panel">
-    <h3>1. Deschidere</h3>
-    <p class="muted">Verificarea restaurantului și pregătirea produselor înainte de începerea programului.</p>
-
-    <h4>Verificări generale</h4>
-    <div class="kpi-line"><span>Verificare echipamente și aparatură</span><input type="checkbox" style="width:auto"></div>
-    <div class="kpi-line"><span>Verificare igienă și curățenie</span><input type="checkbox" style="width:auto"></div>
-    <div class="kpi-line"><span>Verificare temperaturi frigidere și congelatoare</span><input type="checkbox" style="width:auto"></div>
-    <div class="kpi-line"><span>Verificare stocuri și materii prime</span><input type="checkbox" style="width:auto"></div>
-    <div class="kpi-line"><span>Verificare pregătire echipă</span><input type="checkbox" style="width:auto"></div>
-    <div class="kpi-line"><span>Verificare casă și POS</span><input type="checkbox" style="width:auto"></div>
-  </div>
-
-  <div class="panel">
-    <h3>Verificarea calității și pregătirea produselor</h3>
-    <p class="hint">Înregistrează cantitățile planificate, pregătite și trimise către fiecare zonă. Verifică gustul, aspectul și calitatea înainte de servire.</p>
-
-    <div class="panel">
-      <h4>Bucătărie – ciorbe și feluri principale</h4>
-      <div class="kpi-line"><span>Gust și calitate verificate</span><input type="checkbox" style="width:auto"></div>
-      <div class="field-grid">
-        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / litri / kg"></div>
-      </div>
-      <label>Observații / produse neconforme</label>
-      <input type="text" placeholder="Notează problemele constatate">
-    </div>
-
-    <div class="panel">
-      <h4>Kebab</h4>
-      <div class="kpi-line"><span>Gust, aspect și calitate verificate</span><input type="checkbox" style="width:auto"></div>
-      <div class="field-grid">
-        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / kg"></div>
-      </div>
-      <label>Observații / produse neconforme</label>
-      <input type="text" placeholder="Notează problemele constatate">
-    </div>
-
-    <div class="panel">
-      <h4>Burgeri</h4>
-      <div class="kpi-line"><span>Gust, aspect și calitate verificate</span><input type="checkbox" style="width:auto"></div>
-      <div class="field-grid">
-        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / bucăți"></div>
-      </div>
-      <label>Observații / produse neconforme</label>
-      <input type="text" placeholder="Notează problemele constatate">
-    </div>
-
-    <div class="panel">
-      <h4>Garnituri și prăjire</h4>
-      <div class="kpi-line"><span>Calitate, prospețime și ulei verificate</span><input type="checkbox" style="width:auto"></div>
-      <div class="field-grid">
-        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / kg"></div>
-      </div>
-      <label>Observații / produse neconforme</label>
-      <input type="text" placeholder="Notează problemele constatate">
-    </div>
-
-    <div class="panel">
-      <h4>Salate</h4>
-      <div class="kpi-line"><span>Prospețime, aspect și calitate verificate</span><input type="checkbox" style="width:auto"></div>
-      <div class="field-grid">
-        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Unitate de măsură</label><input type="text" placeholder="porții / kg"></div>
-      </div>
-      <label>Observații / produse neconforme</label>
-      <input type="text" placeholder="Notează problemele constatate">
-    </div>
-
-    <div class="panel">
-      <h4>Sosuri</h4>
-      <div class="kpi-line"><span>Gust, consistență și calitate verificate</span><input type="checkbox" style="width:auto"></div>
-      <div class="field-grid">
-        <div><label>Cantitate planificată</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate pregătită</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Cantitate trimisă</label><input type="number" min="0" step="0.1" placeholder="0"></div>
-        <div><label>Unitate de măsură</label><input type="text" placeholder="litri / kg / recipiente"></div>
-      </div>
-      <label>Observații / produse neconforme</label>
-      <input type="text" placeholder="Notează problemele constatate">
-    </div>
-
-    <div class="panel">
-      <h4>Băuturi</h4>
-      <div class="kpi-line"><span>Sortiment, cantitate și temperatură verificate</span><input type="checkbox" style="width:auto"></div>
-      <div class="field-grid">
-        <div><label>Cantitate planificată</label><input type="number" min="0" step="1" placeholder="0"></div>
-        <div><label>Cantitate pregătită</label><input type="number" min="0" step="1" placeholder="0"></div>
-        <div><label>Cantitate trimisă</label><input type="number" min="0" step="1" placeholder="0"></div>
-        <div><label>Unitate de măsură</label><input type="text" placeholder="bucăți / baxuri"></div>
-      </div>
-      <label>Observații</label>
-      <input type="text" placeholder="Notează lipsurile sau problemele">
-    </div>
-
-    <div class="panel">
-      <h4>Depozit și camere frigorifice</h4>
-      <div class="kpi-line"><span>Ordine, temperaturi și depozitare corectă</span><input type="checkbox" style="width:auto"></div>
-      <div class="kpi-line"><span>Termene de valabilitate verificate</span><input type="checkbox" style="width:auto"></div>
-      <label>Observații</label>
-      <input type="text" placeholder="Notează lipsurile sau problemele">
-    </div>
-
-    <div class="panel">
-      <h4>Casă / POS</h4>
-      <div class="kpi-line"><span>POS funcțional și conectat</span><input type="checkbox" style="width:auto"></div>
-      <div class="kpi-line"><span>Casa de marcat și fondul de casă verificate</span><input type="checkbox" style="width:auto"></div>
-    </div>
-
-    <div class="panel">
-      <h4>Grupuri sanitare</h4>
-      <div class="kpi-line"><span>Curățenie și igienizare verificate</span><input type="checkbox" style="width:auto"></div>
-      <div class="kpi-line"><span>Consumabile disponibile</span><input type="checkbox" style="width:auto"></div>
-    </div>
-  </div>
+<section id="waste" class="page">
+<div class="page-head"><div><h2>Managementul pierderilor</h2><div class="muted">Registru separat pentru pierderi, produse oferite gratuit și discounturi. Înregistrările sunt păstrate distinct pentru a evita dublarea lor în P&amp;L.</div></div></div>
+<div class="notice">Alege tipul operațiunii corect. Pierderea fizică poate afecta stocul; produsele oferite gratuit și discounturile se raportează separat și nu se confundă cu marfa aruncată.</div>
+<div class="panel"><h3>Înregistrează o pierdere</h3>
+<div class="field-grid">
+<div><label for="lossDate">Data</label><input id="lossDate" type="date"></div>
+<div><label for="lossProductType">Tip produs</label><select id="lossProductType" onchange="lossRefreshProducts()"><option value="stock">Produs din Stocuri</option><option value="recipe">Preparat / rețetă Food Cost</option><option value="custom">Produs introdus manual</option></select></div>
+<div><label for="lossProduct">Produs</label><select id="lossProduct"></select></div>
+<div><label for="lossCustomProduct">Denumire produs (dacă este manual)</label><input id="lossCustomProduct" maxlength="120" placeholder="Denumirea exactă"></div>
+<div><label for="lossQty">Cantitate pierdută</label><input id="lossQty" type="number" min="0.001" step="0.001" placeholder="0"></div>
+<div><label for="lossUnit">Unitate de măsură</label><select id="lossUnit"><option>kg</option><option>g</option><option>l</option><option>ml</option><option>buc</option><option>porții</option><option>recipiente</option><option>baxuri</option></select></div>
+<div><label for="lossReason">Motiv</label><select id="lossReason"><option value="expired">Expirat</option><option value="spoiled">Alterat / deteriorat</option><option value="prep_error">Preparat greșit / eroare de producție</option><option value="unsold">Surplus nevândut la finalul zilei</option><option value="customer_return">Retur client – produs neconform</option><option value="storage">Depozitare necorespunzătoare</option><option value="handling">Manipulare / accident</option><option value="other">Alt motiv</option></select></div>
+<div><label for="lossResponsible">Responsabil</label><input id="lossResponsible" maxlength="100" placeholder="Nume / tură"></div>
+<div><label for="lossUnitCost">Cost unitar (lei, fără TVA)</label><input id="lossUnitCost" type="number" min="0" step="0.0001" placeholder="Preluat unde există"></div>
+<div><label for="lossSaleValue">Valoare la preț de vânzare (lei, opțional)</label><input id="lossSaleValue" type="number" min="0" step="0.01" placeholder="0"></div>
+</div>
+<label for="lossNotes">Observații / cauză detaliată</label><textarea id="lossNotes" rows="2" maxlength="500" placeholder="Descrie ce s-a întâmplat și măsura de prevenire"></textarea>
+<div id="lossPreview" class="food-stat" aria-live="polite">Completează produsul și cantitatea pentru estimarea valorii.</div>
+<div class="actions"><button class="btn" type="button" onclick="lossSave()">Înregistrează pierderea</button><button class="btn secondary" type="button" onclick="lossPreview()">Calculează valoarea</button></div><div id="lossMessage" aria-live="polite"></div>
+<p class="hint">Pentru produsele din Stocuri, la confirmare se înregistrează și o mișcare de ieșire în registrul de stoc. Pentru preparatele din rețetar, pierderea se păstrează ca preparat finit; consumul ingredientelor nu se scade automat în această versiune, pentru a evita o scădere greșită sau dublă.</p>
+</div>
+<div class="panel"><h3>Produse oferite gratuit</h3><p class="hint">Evidență separată pentru produse oferite clientului fără încasare. Nu le înregistra ca pierdere fizică dacă produsul a fost servit.</p>
+<div class="field-grid"><div><label for="freeDate">Data</label><input id="freeDate" type="date"></div><div><label for="freeProduct">Produs / preparat</label><input id="freeProduct" maxlength="120" placeholder="Denumire produs"></div><div><label for="freeQty">Cantitate</label><input id="freeQty" type="number" min="0.001" step="0.001"></div><div><label for="freeUnit">Unitate</label><select id="freeUnit"><option>porții</option><option>buc</option><option>kg</option><option>l</option></select></div><div><label for="freeReason">Motiv / aprobare</label><input id="freeReason" maxlength="180" placeholder="Ex. reclamație aprobată de manager"></div><div><label for="freeValue">Valoare la preț de vânzare (lei)</label><input id="freeValue" type="number" min="0" step="0.01"></div></div><div class="actions"><button class="btn secondary" type="button" onclick="lossSaveFree()">Înregistrează produs oferit</button></div><div id="freeMessage" aria-live="polite"></div><div id="freeList"></div></div>
+<div class="panel"><h3>Discounturi și reduceri</h3><p class="hint">Discountul reduce încasarea/prețul de vânzare; nu reprezintă pierdere de stoc. Înregistrează motivul și persoana care a aprobat.</p>
+<div class="field-grid"><div><label for="discountDate">Data</label><input id="discountDate" type="date"></div><div><label for="discountRef">Bon / comandă / referință</label><input id="discountRef" maxlength="80"></div><div><label for="discountReason">Motiv</label><input id="discountReason" maxlength="180" placeholder="Campanie, reclamație, aprobare etc."></div><div><label for="discountAmount">Valoare discount (lei)</label><input id="discountAmount" type="number" min="0.01" step="0.01"></div><div><label for="discountApproved">Aprobat de</label><input id="discountApproved" maxlength="100"></div></div><div class="actions"><button class="btn secondary" type="button" onclick="lossSaveDiscount()">Înregistrează discountul</button></div><div id="discountMessage" aria-live="polite"></div><div id="discountList"></div></div>
+<div class="panel"><div class="page-head"><div><h3>Istoric pierderi</h3><div class="muted">Filtrează și verifică produsele, motivele și valorile înregistrate.</div></div><strong id="lossTotalValue">0,00 lei</strong></div><div class="field-grid"><div><label for="lossFilterFrom">De la</label><input id="lossFilterFrom" type="date"></div><div><label for="lossFilterTo">Până la</label><input id="lossFilterTo" type="date"></div></div><div class="actions"><button class="btn secondary" type="button" onclick="lossRender()">Aplică filtrul</button><button class="btn ghost" type="button" onclick="lossClearFilters()">Resetează filtrul</button></div><div id="lossHistory"></div></div>
 </section>
-
+<section id="operations" class="page">
+<div class="page-head"><div><h2>Operațiuni zilnice</h2><div class="muted">Planifică, verifică și urmărește pregătirea produselor pe fiecare zonă a restaurantului.</div></div></div>
+<div class="notice">Profil inițial Iute Argeș – Fast Food. Zonele sunt configurate conform profilului stabilit. Datele operaționale din această versiune se salvează în browserul folosit; sincronizarea cu Supabase va fi conectată separat.</div>
+<div class="panel"><div class="field-grid"><div><label for="opsDate">Data operațiunii</label><input id="opsDate" type="date" onchange="opsLoadDay()"></div><div><label for="opsResponsible">Manager / responsabil de tură</label><input id="opsResponsible" maxlength="100" placeholder="Nume responsabil"></div></div><div class="actions"><button class="btn secondary" type="button" onclick="opsSaveDay()">Salvează ziua</button><button class="btn ghost" type="button" onclick="opsLoadDay()">Reîncarcă datele zilei</button></div><div id="opsMessage" aria-live="polite"></div></div>
+<div class="panel"><div class="page-head"><div><h3>Etapele zilei</h3><div class="muted">Alege etapa pentru a completa verificările și produsele aferente.</div></div></div><div class="actions"><button class="btn" type="button" onclick="opsShowPhase('opening')">1. Deschidere</button><button class="btn secondary" type="button" onclick="opsShowPhase('service')">2. În timpul programului</button><button class="btn secondary" type="button" onclick="opsShowPhase('closing')">3. Închidere</button></div></div>
+<div id="opsPhaseOpening" class="ops-phase">
+<div class="panel"><h3>1. Deschidere – verificări generale</h3><div id="opsOpeningChecks"></div></div>
+<div class="panel"><h3>Pregătirea produselor pentru fiecare zonă</h3><p class="hint">Adaugă fiecare preparat sau produs separat. Alege produsul din Food Cost / Stocuri sau introdu o denumire nouă. Unitatea se stabilește individual pentru fiecare rând.</p><div id="opsOpeningProducts"></div></div></div>
+<div id="opsPhaseService" class="ops-phase" style="display:none">
+<div class="panel"><h3>2. În timpul programului – verificări</h3><div id="opsServiceChecks"></div></div><div class="panel"><h3>Completări și produse trimise suplimentar</h3><p class="hint">Înregistrează completările pe produs și zonă. Acestea se adaugă la cantitatea trimisă inițial, fără să rescrie pregătirea de la deschidere.</p><div id="opsServiceProducts"></div></div>
+</div>
+<div id="opsPhaseClosing" class="ops-phase" style="display:none">
+<div class="panel"><h3>3. Închidere – verificări</h3><div id="opsClosingChecks"></div></div><div class="panel"><h3>Solduri și observații la închidere</h3><div id="opsClosingSummary"></div><label for="opsClosingNotes">Observații de închidere / probleme / măsuri pentru ziua următoare</label><textarea id="opsClosingNotes" rows="3" maxlength="1000" placeholder="Notează produsele rămase, lipsurile, produsele neconforme și măsurile necesare"></textarea></div>
+</div>
+<div class="panel"><h3>Istoric operațiuni</h3><div id="opsHistory"></div></div>
+</section>
 <section id="settings" class="page"><h2>Configurare restaurant</h2><p class="muted">Configurează canalele de vânzare și cotele TVA aplicabile restaurantului.</p>
 <div class="panel"><h3>Canale de vânzare</h3><div id="channelSettings" class="channel-list"></div><div class="actions"><button class="btn" type="button" onclick="saveChannelSettings()">Salvează configurarea</button><button class="btn secondary" type="button" onclick="restoreDefaultChannels()">Restabilește cele 3 categorii</button></div><div id="settingsMessage" aria-live="polite"></div></div>
 <div class="panel"><h3>Administrare TVA</h3><p class="hint">Cotele sunt configurabile. Adaugă o cotă nouă cu data intrării în vigoare; nu modifica o cotă deja folosită în rapoarte. Păstrează perioadele istorice pentru a putea înregistra sau consulta corect datele vechi.</p><div id="vatRateList"></div><hr><h4>Adaugă o cotă TVA</h4><div class="field-grid"><div><label for="newVatRate">Cotă TVA (%)</label><input id="newVatRate" type="number" min="0" max="100" step="0.01" placeholder="Ex. 11"></div><div><label for="newVatFrom">Valabilă de la</label><input id="newVatFrom" type="date"></div><div><label for="newVatTo">Valabilă până la (opțional)</label><input id="newVatTo" type="date"></div></div><div class="actions"><button class="btn" type="button" onclick="addVatRate()">Adaugă cota TVA</button></div><div id="vatSettingsMessage" aria-live="polite"></div></div>
@@ -501,7 +412,7 @@ document.addEventListener('input',e=>{if(e.target.id==='netSales'||e.target.clas
 document.getElementById('reportDate').addEventListener('change',renderDailyVatInputs);
 document.getElementById('dailyReportForm').addEventListener('submit',e=>{
  e.preventDefault();
- const date=document.getElementById('reportDate').value,vat=calculateVatBreakdown(),sales=vat.rows.length?vat.netTotal:Number(document.getElementById('netSales').value),orders=Number(document.getElementById('orders').value),food=Number(document.getElementById('foodCost').value),labor=Number(document.getElementById('laborCost').value),expenses=Number(document.getElementById('expenses').value),waste=Number(document.getElementById('waste').value);
+ const date=document.getElementById('reportDate').value,vat=calculateVatBreakdown(),sales=vat.rows.length?vat.netTotal:Number(document.getElementById('netSales').value),orders=Number(document.getElementById('orders').value),food=Number(document.getElementById('foodCost').value),labor=Number(document.getElementById('laborCost').value),expenses=Number(document.getElementById('expenses').value),waste=Number(document.getElementById('wasteAmount').value);
  const channels=getChannels().filter(c=>c.enabled).map(c=>({id:c.id,name:c.name,value:Number(document.querySelector(`[data-channel="${c.id}"]`)?.value||0)}));
  const channelTotal=channels.reduce((s,c)=>s+c.value,0);
  if(!channels.length){alert('Activează cel puțin un canal în Configurare.');return;}
@@ -869,6 +780,61 @@ function recipeSalePost(){const msg=document.getElementById('recipeSaleMessage')
 inventoryWrite(INVENTORY_ITEMS_KEY,items);inventoryWrite(INVENTORY_MOVEMENTS_KEY,movements);traceWrite(TRACE_LOTS_KEY,lots);history.push({id:'recipe-sale-'+Date.now(),date,reference,recipeId:result.recipe.id,recipeName:result.recipe.name,portions:result.portions,totalCost:result.totalCost,items:result.rows.map(x=>({itemId:x.item.id,itemName:x.item.name,qty:x.qty,unit:x.item.unit})),createdAt:now});inventoryWrite(RECIPE_SALES_KEY,history);msg.innerHTML=`<div class="status ok">Consumul pentru ${fmtNumber(result.portions)} porții a fost înregistrat și scăzut din stoc. Referință: ${esc(reference)}.</div>`;document.getElementById('recipeSaleQty').value='';document.getElementById('recipeSaleRef').value='';document.getElementById('recipeSalePreview').innerHTML='';window.recipeSaleCurrent=null;inventoryRender()}
 function inventoryRender(){inventoryRefreshSelects();inventoryRenderItems();inventoryRenderMetrics();inventoryRenderAlerts();inventoryRenderHistory();traceRender();procRender();recipeStockRenderMappings();recipeSaleRender()}
 
+
+// MODULE PIERDERI + OPERATIUNI ZILNICE
+const LOSS_RECORDS_KEY='restopilot_loss_records_v2';
+const FREE_PRODUCTS_KEY='restopilot_free_products_v2';
+const DISCOUNTS_KEY='restopilot_discounts_v2';
+const OPS_DAILY_KEY='restopilot_operations_daily_v2';
+const OPS_SECTIONS=[
+ {id:'kitchen',name:'Bucătărie'}, {id:'kebab',name:'Kebab'}, {id:'burgers',name:'Burgeri'},
+ {id:'sides_frying',name:'Garnituri și prăjire'}, {id:'salads',name:'Salate'}, {id:'sauces',name:'Sosuri'},
+ {id:'drinks',name:'Băuturi'}, {id:'storage_cold_rooms',name:'Depozit și camere frigorifice'},
+ {id:'pos',name:'Casă / POS'}, {id:'restrooms',name:'Grupuri sanitare'}
+];
+const OPS_UNITS=['kg','g','l','ml','buc','porții','recipiente','baxuri'];
+const OPS_CHECKS={
+ opening:['Echipamente și aparatură funcționale','Igienă și curățenie verificate','Temperaturi frigidere și congelatoare înregistrate','Stocuri și termene de valabilitate verificate','Personalul și responsabilitățile confirmate','Casă de marcat și POS funcționale','Zona de servire pregătită'],
+ service:['Temperaturile sunt monitorizate în timpul programului','Calitatea produselor este verificată periodic','Vitrinele și zonele de servire sunt aprovizionate','Igiena și curățenia sunt menținute','Lipsurile și completările sunt înregistrate','Produsele neconforme sunt retrase și raportate'],
+ closing:['Produsele rămase sunt numărate și evaluate','Produsele care trebuie eliminate sunt înregistrate la Pierderi','Produsele păstrate sunt etichetate și depozitate corect','Echipamentele sunt oprite / securizate conform procedurii','Curățenia de închidere este efectuată','Casa și POS sunt închise și verificate','Necesarul pentru următoarea zi este notat']
+};
+function opsRead(){try{return JSON.parse(localStorage.getItem(OPS_DAILY_KEY)||'{}')||{}}catch(e){return {}}}
+function opsWrite(x){localStorage.setItem(OPS_DAILY_KEY,JSON.stringify(x))}
+function opsDate(){return document.getElementById('opsDate')?.value||localDate()}
+function opsCurrent(){const all=opsRead();return all[opsDate()]||{date:opsDate(),responsible:'',checks:{},products:{},serviceProducts:[],closingNotes:''}}
+function opsSaveCurrent(show=true){const all=opsRead(),d=opsCurrent();d.date=opsDate();d.responsible=document.getElementById('opsResponsible')?.value||'';d.closingNotes=document.getElementById('opsClosingNotes')?.value||'';all[d.date]=d;opsWrite(all);if(show){const m=document.getElementById('opsMessage');if(m)m.innerHTML='<div class="status ok">Operațiunile zilei au fost salvate în acest browser.</div>';}opsRenderHistory()}
+function opsSaveDay(){opsSaveCurrent(true)}
+function opsEscAttr(x){return esc(String(x??''))}
+function opsCatalog(){const recipes=getFoodRecipes().map(r=>({id:'recipe:'+r.id,name:r.name,unit:'porții',type:'recipe'}));const stock=inventoryActiveItems().map(i=>({id:'stock:'+i.id,name:i.name,unit:i.unit||'buc',type:'stock'}));const seen=new Set();return [...recipes,...stock].filter(x=>{const k=x.name.toLocaleLowerCase('ro');if(seen.has(k))return false;seen.add(k);return true})}
+function opsProductOptions(selected=''){return '<option value="">Alege produs din catalog sau scrie manual</option>'+opsCatalog().map(x=>`<option value="${opsEscAttr(x.id)}" ${selected===x.id?'selected':''}>${opsEscAttr(x.name)} · ${opsEscAttr(x.type==='recipe'?'Food Cost':'Stocuri')}</option>`).join('')+'<option value="__custom__" '+(selected==='__custom__'?'selected':'')+'>Alt produs – introdu manual</option>'}
+function opsCheckHtml(phase){const d=opsCurrent(),vals=d.checks?.[phase]||{};return OPS_CHECKS[phase].map((label,i)=>`<label class="ops-check"><span>${opsEscAttr(label)}</span><input type="checkbox" data-ops-check="${phase}" data-ops-check-index="${i}" ${vals[i]?'checked':''} onchange="opsCheckChanged(this)"></label>`).join('')}
+function opsCheckChanged(el){const d=opsCurrent();d.checks=d.checks||{};d.checks[el.dataset.opsCheck]=d.checks[el.dataset.opsCheck]||{};d.checks[el.dataset.opsCheck][el.dataset.opsCheckIndex]=el.checked;const all=opsRead();all[d.date]=d;opsWrite(all)}
+function opsRenderChecks(){document.getElementById('opsOpeningChecks').innerHTML=opsCheckHtml('opening');document.getElementById('opsServiceChecks').innerHTML=opsCheckHtml('service');document.getElementById('opsClosingChecks').innerHTML=opsCheckHtml('closing')}
+function opsRenderProducts(){const d=opsCurrent(),box=document.getElementById('opsOpeningProducts');box.innerHTML=OPS_SECTIONS.map(sec=>{const rows=d.products?.[sec.id]||[];return `<div class="ops-zone"><h4>${opsEscAttr(sec.name)}</h4><div id="opsRows_${sec.id}">${rows.map((r,i)=>opsProductRow(sec.id,r,i,'opening')).join('')}</div><div class="actions"><button class="btn secondary" type="button" onclick="opsAddProduct('${sec.id}')">+ Adaugă produs în ${opsEscAttr(sec.name)}</button></div></div>`}).join('');opsRenderServiceProducts();opsRenderClosing()}
+function opsProductRow(section,r={},index=0,mode='opening'){const rowId=opsEscAttr(r.id||('row-'+index));const units=OPS_UNITS.map(u=>`<option value="${u}" ${(r.unit||'buc')===u?'selected':''}>${u}</option>`).join('');return `<div class="ops-product-row" data-ops-row="${rowId}" data-ops-section="${section}" data-ops-mode="${mode}"><div class="ops-product-name"><label>Produs</label><select data-field="catalog" onchange="opsCatalogChanged(this)">${opsProductOptions(r.catalog||'')}</select><input data-field="name" maxlength="120" placeholder="Denumirea produsului" value="${opsEscAttr(r.name||'')}" style="margin-top:5px" /></div>${mode==='opening'?`<div><label>Planificat</label><input data-field="planned" type="number" min="0" step="0.001" value="${r.planned??''}" oninput="opsRowChanged(this)"></div><div><label>Pregătit</label><input data-field="prepared" type="number" min="0" step="0.001" value="${r.prepared??''}" oninput="opsRowChanged(this)"></div><div><label>Trimis</label><input data-field="sent" type="number" min="0" step="0.001" value="${r.sent??''}" oninput="opsRowChanged(this)"></div><div><label>Rămas</label><strong data-result="remaining">${r.remaining??'—'}</strong></div>`:`<div><label>Completare</label><input data-field="qty" type="number" min="0" step="0.001" value="${r.qty??''}" oninput="opsRowChanged(this)"></div><div><label>Trimis suplimentar</label><input data-field="sent" type="number" min="0" step="0.001" value="${r.sent??''}" oninput="opsRowChanged(this)"></div><div><label>Rămas suplimentar</label><strong data-result="remaining">${r.remaining??'—'}</strong></div>`}<div><label>Unitate</label><select data-field="unit" onchange="opsRowChanged(this)">${units}</select></div><button class="food-small-btn" type="button" title="Șterge rândul" onclick="opsRemoveProduct(this)">×</button><div class="ops-row-result" style="grid-column:1/-1"><label>Calitate / observații</label><input data-field="notes" maxlength="240" value="${opsEscAttr(r.notes||'')}" placeholder="Gust, aspect, prospețime, lipsuri, neconformități" oninput="opsRowChanged(this)"></div></div>`}
+function opsAddProduct(section){const d=opsCurrent();d.products=d.products||{};d.products[section]=d.products[section]||[];d.products[section].push({id:'ops-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),unit:'buc'});opsSaveCurrent(false);opsRenderProducts()}
+function opsRemoveProduct(btn){const row=btn.closest('[data-ops-row]'),section=row.dataset.opsSection,id=row.dataset.opsRow,mode=row.dataset.opsMode,d=opsCurrent();if(mode==='service')d.serviceProducts=(d.serviceProducts||[]).filter(x=>String(x.id)!==id);else d.products[section]=(d.products[section]||[]).filter(x=>String(x.id)!==id);const all=opsRead();all[d.date]=d;opsWrite(all);opsRenderProducts()}
+function opsCatalogChanged(sel){const row=sel.closest('[data-ops-row]'),name=row.querySelector('[data-field="name"]'),unit=row.querySelector('[data-field="unit"]');const c=opsCatalog().find(x=>x.id===sel.value);if(c){name.value=c.name;unit.value=OPS_UNITS.includes(c.unit)?c.unit:'buc';}else if(sel.value==='__custom__'){name.value='';name.focus()}opsRowChanged(sel)}
+function opsRowChanged(el){const row=el.closest('[data-ops-row]');if(!row)return;const d=opsCurrent(),section=row.dataset.opsSection,mode=row.dataset.opsMode,id=row.dataset.opsRow;let list;if(mode==='service'){d.serviceProducts=d.serviceProducts||[];list=d.serviceProducts;}else{d.products=d.products||{};d.products[section]=d.products[section]||[];list=d.products[section];}let item=list.find(x=>String(x.id)===id);if(!item){item={id,section};list.push(item)}row.querySelectorAll('[data-field]').forEach(f=>{item[f.dataset.field]=f.value});if(mode==='opening'){const prepared=Number(item.prepared||0),sent=Number(item.sent||0);item.remaining=prepared-sent;}else{const qty=Number(item.qty||0),sent=Number(item.sent||0);item.remaining=qty-sent;}const res=row.querySelector('[data-result="remaining"]');if(res)res.textContent=fmtNumber(item.remaining)+' '+(item.unit||'');const all=opsRead();all[d.date]=d;opsWrite(all)}
+function opsRenderServiceProducts(){const d=opsCurrent(),box=document.getElementById('opsServiceProducts');box.innerHTML=OPS_SECTIONS.map(sec=>{const rows=(d.serviceProducts||[]).filter(x=>x.section===sec.id);return `<div class="ops-zone"><h4>${opsEscAttr(sec.name)}</h4><div id="opsServiceRows_${sec.id}">${rows.map((r,i)=>opsProductRow(sec.id,r,i,'service')).join('')}</div><div class="actions"><button class="btn secondary" type="button" onclick="opsAddServiceProduct('${sec.id}')">+ Adaugă completare</button></div></div>`}).join('')}
+function opsAddServiceProduct(section){const d=opsCurrent();d.serviceProducts=d.serviceProducts||[];d.serviceProducts.push({id:'srv-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),section,unit:'buc'});const all=opsRead();all[d.date]=d;opsWrite(all);opsRenderServiceProducts()}
+function opsRenderClosing(){const d=opsCurrent(),items=[];OPS_SECTIONS.forEach(sec=>(d.products?.[sec.id]||[]).forEach(r=>{if(r.name)items.push({section:sec.name,...r})}));document.getElementById('opsClosingSummary').innerHTML=items.length?`<div class="table-wrap"><table><thead><tr><th>Zonă</th><th>Produs</th><th>Pregătit</th><th>Trimis</th><th>Rămas</th><th>Unitate</th></tr></thead><tbody>${items.map(x=>`<tr><td>${opsEscAttr(x.section)}</td><td>${opsEscAttr(x.name)}</td><td>${fmtNumber(x.prepared||0)}</td><td>${fmtNumber(x.sent||0)}</td><td><strong>${fmtNumber(Number(x.prepared||0)-Number(x.sent||0))}</strong></td><td>${opsEscAttr(x.unit||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Adaugă produsele la Deschidere pentru a vedea centralizarea la închidere.</p>';document.getElementById('opsClosingNotes').value=d.closingNotes||''}
+function opsShowPhase(phase){['opening','service','closing'].forEach(x=>document.getElementById('opsPhase'+x[0].toUpperCase()+x.slice(1)).style.display=x===phase?'block':'none');opsSaveCurrent(false)}
+function opsLoadDay(){const d=opsCurrent();document.getElementById('opsResponsible').value=d.responsible||'';document.getElementById('opsClosingNotes').value=d.closingNotes||'';opsRenderChecks();opsRenderProducts();opsRenderHistory();const m=document.getElementById('opsMessage');if(m)m.innerHTML=''}
+function opsRenderHistory(){const box=document.getElementById('opsHistory');if(!box)return;const all=opsRead(),rows=Object.values(all).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);box.innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Data</th><th>Responsabil</th><th>Produse înregistrate</th><th>Observații închidere</th><th>Acțiune</th></tr></thead><tbody>${rows.map(x=>{const count=Object.values(x.products||{}).reduce((n,a)=>n+a.length,0);return `<tr><td>${opsEscAttr(x.date)}</td><td>${opsEscAttr(x.responsible||'—')}</td><td>${count}</td><td>${opsEscAttr(x.closingNotes||'—')}</td><td><button class="food-small-btn" type="button" onclick="opsOpenDate('${opsEscAttr(x.date)}')">Deschide</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">Nu există încă zile salvate.</p>'}
+function opsOpenDate(date){document.getElementById('opsDate').value=date;opsLoadDay()}
+function lossRead(key=LOSS_RECORDS_KEY){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
+function lossWrite(key,rows){localStorage.setItem(key,JSON.stringify(rows))}
+function lossRefreshProducts(){const type=document.getElementById('lossProductType').value,sel=document.getElementById('lossProduct');if(type==='stock'){sel.innerHTML=inventoryActiveItems().map(x=>`<option value="${opsEscAttr(x.id)}">${opsEscAttr(x.name)} · ${opsEscAttr(x.unit)}</option>`).join('')||'<option value="">Nu există produse active în Stocuri</option>'}else if(type==='recipe'){sel.innerHTML=getFoodRecipes().map(x=>`<option value="${opsEscAttr(x.id)}">${opsEscAttr(x.name)}</option>`).join('')||'<option value="">Nu există rețete salvate</option>'}else sel.innerHTML='<option value="">Produs introdus manual</option>';lossProductChanged()}
+function lossProductChanged(){const type=document.getElementById('lossProductType').value,id=document.getElementById('lossProduct').value;let unitCost=0,unit='buc';if(type==='stock'){const x=inventoryItems().find(i=>i.id===id);if(x){unitCost=Number(x.unitCost||0);unit=x.unit||'buc'}}else if(type==='recipe'){const x=getFoodRecipes().find(r=>r.id===id);if(x){unitCost=currentRecipeCost(x);unit='porții'}}document.getElementById('lossUnitCost').value=unitCost||'';document.getElementById('lossUnit').value=OPS_UNITS.includes(unit)?unit:'buc';lossPreview()}
+function lossPreview(){const type=document.getElementById('lossProductType').value,id=document.getElementById('lossProduct').value,qty=Number(document.getElementById('lossQty').value||0),unitCost=Number(document.getElementById('lossUnitCost').value||0),sale=Number(document.getElementById('lossSaleValue').value||0);let name='Produs manual';if(type==='stock')name=inventoryItems().find(x=>x.id===id)?.name||'Produs din stoc';if(type==='recipe')name=getFoodRecipes().find(x=>x.id===id)?.name||'Preparat';let cost=qty*unitCost;if(type==='stock'){const stock=inventoryItems().find(x=>x.id===id);if(stock){const normalized=recipeConvertQty(qty,document.getElementById('lossUnit').value,stock.unit);if(normalized!==null)cost=normalized*unitCost;}}document.getElementById('lossPreview').innerHTML=`<strong>${opsEscAttr(name)}</strong><div class="loss-summary"><div class="food-stat"><div class="hint">Cost estimat pierdere</div><strong>${money(cost)}</strong></div><div class="food-stat"><div class="hint">Valoare vânzare introdusă</div><strong>${money(sale)}</strong></div></div><p class="hint">Calcul: ${fmtNumber(qty)} ${opsEscAttr(document.getElementById('lossUnit').value)} × ${money(unitCost)} cost unitar. Valoarea la preț de vânzare este informativă și nu se adună la costul pierderii.</p>`;return {type,id,qty,unitCost,cost,sale,name}}
+function lossSave(){const p=lossPreview(),date=document.getElementById('lossDate').value||localDate(),reason=document.getElementById('lossReason').value,unit=document.getElementById('lossUnit').value,notes=document.getElementById('lossNotes').value.trim(),responsible=document.getElementById('lossResponsible').value.trim();if(!(p.qty>0)){document.getElementById('lossMessage').innerHTML='<div class="status error">Introdu o cantitate mai mare decât zero.</div>';return}if(p.type==='custom'&&!document.getElementById('lossCustomProduct').value.trim()){document.getElementById('lossMessage').innerHTML='<div class="status error">Introdu denumirea produsului.</div>';return}if(p.type==='stock'){const item=inventoryItems().find(x=>x.id===p.id);if(!item){document.getElementById('lossMessage').innerHTML='<div class="status error">Produsul selectat nu mai există în Stocuri.</div>';return}const qty=recipeConvertQty(p.qty,unit,item.unit);if(qty===null){document.getElementById('lossMessage').innerHTML=`<div class="status error">Unitatea ${opsEscAttr(unit)} nu poate fi convertită în ${opsEscAttr(item.unit)}. Alege unitatea compatibilă cu stocul.</div>`;return}if(Number(item.qty||0)<qty){document.getElementById('lossMessage').innerHTML=`<div class="status error">Stoc insuficient. Disponibil: ${fmtNumber(item.qty)} ${opsEscAttr(item.unit)}. Pierderea nu a fost înregistrată.</div>`;return}const items=inventoryItems(),movements=inventoryMovements(),target=items.find(x=>x.id===p.id),before=Number(target.qty||0);target.qty=before-qty;movements.push({id:'inv-move-loss-'+Date.now(),itemId:target.id,itemName:target.name,unit:target.unit,type:'out',typeLabel:'Pierdere înregistrată',qty,delta:-qty,before,after:target.qty,unitCost:Number(target.unitCost||0),date,reference:'PIERDERE-'+Date.now(),notes:`${reason} · ${notes}`,createdAt:new Date().toISOString()});inventoryWrite(INVENTORY_ITEMS_KEY,items);inventoryWrite(INVENTORY_MOVEMENTS_KEY,movements)}
+const rows=lossRead();rows.push({id:'loss-'+Date.now(),date,type:p.type,productId:p.id,productName:p.type==='custom'?document.getElementById('lossCustomProduct').value.trim():p.name,qty:p.qty,unit,reason,responsible,unitCost:p.unitCost,cost:p.cost,saleValue:p.sale,notes,createdAt:new Date().toISOString(),stockDeducted:p.type==='stock'});lossWrite(LOSS_RECORDS_KEY,rows);document.getElementById('lossMessage').innerHTML='<div class="status ok">Pierderea a fost înregistrată.'+(p.type==='stock'?' Stocul a fost actualizat și mișcarea este în istoric.':'')+'</div>';document.getElementById('lossQty').value='';document.getElementById('lossNotes').value='';lossRender();if(typeof inventoryRender==='function')inventoryRender()}
+function lossSaveFree(){const date=document.getElementById('freeDate').value||localDate(),name=document.getElementById('freeProduct').value.trim(),qty=Number(document.getElementById('freeQty').value),unit=document.getElementById('freeUnit').value,reason=document.getElementById('freeReason').value.trim(),value=Number(document.getElementById('freeValue').value||0);if(!name||qty<=0||!reason){document.getElementById('freeMessage').innerHTML='<div class="status error">Completează produsul, cantitatea și motivul/aprobarea.</div>';return}const rows=lossRead(FREE_PRODUCTS_KEY);rows.push({id:'free-'+Date.now(),date,name,qty,unit,reason,value,createdAt:new Date().toISOString()});lossWrite(FREE_PRODUCTS_KEY,rows);document.getElementById('freeMessage').innerHTML='<div class="status ok">Produsul oferit gratuit a fost înregistrat separat. Nu a fost scăzut automat din stoc.</div>';['freeProduct','freeQty','freeReason','freeValue'].forEach(id=>document.getElementById(id).value='');lossRender()}
+function lossSaveDiscount(){const date=document.getElementById('discountDate').value||localDate(),reference=document.getElementById('discountRef').value.trim(),reason=document.getElementById('discountReason').value.trim(),amount=Number(document.getElementById('discountAmount').value),approved=document.getElementById('discountApproved').value.trim();if(amount<=0||!reason||!approved){document.getElementById('discountMessage').innerHTML='<div class="status error">Completează valoarea, motivul și persoana care a aprobat.</div>';return}const rows=lossRead(DISCOUNTS_KEY);rows.push({id:'discount-'+Date.now(),date,reference,reason,amount,approved,createdAt:new Date().toISOString()});lossWrite(DISCOUNTS_KEY,rows);document.getElementById('discountMessage').innerHTML='<div class="status ok">Discountul a fost înregistrat separat de pierderile fizice.</div>';['discountRef','discountReason','discountAmount','discountApproved'].forEach(id=>document.getElementById(id).value='');lossRender()}
+function lossClearFilters(){document.getElementById('lossFilterFrom').value='';document.getElementById('lossFilterTo').value='';lossRender()}
+function lossRender(){const all=lossRead(),from=document.getElementById('lossFilterFrom')?.value||'',to=document.getElementById('lossFilterTo')?.value||'',rows=all.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)).sort((a,b)=>b.date.localeCompare(a.date));const total=rows.reduce((s,x)=>s+Number(x.cost||0),0);document.getElementById('lossTotalValue').textContent=money(total);document.getElementById('lossHistory').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Data</th><th>Produs</th><th>Cantitate</th><th>Motiv</th><th>Cost estimat</th><th>Valoare vânzare</th><th>Stoc</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${opsEscAttr(x.date)}</td><td>${opsEscAttr(x.productName)}</td><td>${fmtNumber(x.qty)} ${opsEscAttr(x.unit)}</td><td>${opsEscAttr(({expired:'Expirat',spoiled:'Alterat / deteriorat',prep_error:'Eroare preparare',unsold:'Surplus nevândut',customer_return:'Retur client',storage:'Depozitare',handling:'Manipulare',other:'Alt motiv'})[x.reason]||x.reason)}<div class="hint">${opsEscAttr(x.notes||'')}</div></td><td>${money(x.cost)}</td><td>${money(x.saleValue||0)}</td><td>${x.stockDeducted?'Actualizat':'Nu'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu există pierderi înregistrate pentru filtrul ales.</p>';const free=lossRead(FREE_PRODUCTS_KEY),disc=lossRead(DISCOUNTS_KEY);document.getElementById('freeList').innerHTML=free.length?`<h4>Istoric produse oferite (${free.length})</h4><div class="table-wrap"><table><thead><tr><th>Data</th><th>Produs</th><th>Cantitate</th><th>Motiv / aprobare</th><th>Valoare</th></tr></thead><tbody>${free.slice().reverse().map(x=>`<tr><td>${opsEscAttr(x.date)}</td><td>${opsEscAttr(x.name)}</td><td>${fmtNumber(x.qty)} ${opsEscAttr(x.unit)}</td><td>${opsEscAttr(x.reason)}</td><td>${money(x.value)}</td></tr>`).join('')}</tbody></table></div>`:'';document.getElementById('discountList').innerHTML=disc.length?`<h4>Istoric discounturi (${disc.length})</h4><div class="table-wrap"><table><thead><tr><th>Data</th><th>Referință</th><th>Motiv</th><th>Aprobat de</th><th>Valoare</th></tr></thead><tbody>${disc.slice().reverse().map(x=>`<tr><td>${opsEscAttr(x.date)}</td><td>${opsEscAttr(x.reference||'—')}</td><td>${opsEscAttr(x.reason)}</td><td>${opsEscAttr(x.approved)}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table></div>`:''}
+
 document.getElementById('reportDate').value=localDate();
 if(!localStorage.getItem(VAT_RATES_KEY))saveVatRates(DEFAULT_VAT_RATES.map(x=>({...x})));
 document.getElementById('newVatFrom').value=localDate();
@@ -876,99 +842,10 @@ loadFinancialThresholdInputs();renderChannelInputs();renderChannelSettings();ren
 document.getElementById('laborPayrollMonth').value=localDate().slice(0,7);document.getElementById('laborTimeDate').value=localDate();laborRender();document.getElementById('laborPayrollEmployee').addEventListener('change',()=>{const e=laborGetEmployee(document.getElementById('laborPayrollEmployee').value);if(e)document.getElementById('laborCalcGross').value=e.gross;});
 document.getElementById('invDate').value=localDate();document.getElementById('recipeSaleDate').value=localDate();document.getElementById('invMoveDate').value=localDate();document.getElementById('invCountDate').value=localDate();['offerDate','poDate','receiveDate','invSupplierInvoiceDate'].forEach(id=>document.getElementById(id).value=localDate());procRender();inventoryRender();
 
-// OPERAȚIUNI ZILNICE — unități și calcule cantități
-(function initOperationsQuantities() {
-  const units = [
-    ["kg", "kg"],
-    ["g", "grame (g)"],
-    ["l", "litri (l)"],
-    ["ml", "mililitri (ml)"],
-    ["buc", "bucăți"],
-    ["portii", "porții"],
-    ["recipiente", "recipiente"],
-    ["baxuri", "baxuri"]
-  ];
-
-  document.querySelectorAll("#operations .panel .field-grid").forEach(grid => {
-    const fields = [...grid.children];
-    if (fields.length !== 4) return;
-
-    const quantities = fields.slice(0, 3).map(field =>
-      field.querySelector('input[type="number"]')
-    );
-    const unitInput = fields[3].querySelector('input[type="text"]');
-
-    if (!quantities.every(Boolean) || !unitInput) return;
-    if (grid.dataset.operationsReady === "true") return;
-
-    grid.dataset.operationsReady = "true";
-
-    const select = document.createElement("select");
-    select.setAttribute("aria-label", "Unitate de măsură");
-
-    units.forEach(([value, label]) => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = label;
-      select.appendChild(option);
-    });
-
-    fields[3].replaceChild(select, unitInput);
-
-    function addResult(label, attribute) {
-      const wrapper = document.createElement("div");
-      const title = document.createElement("label");
-      const result = document.createElement("strong");
-
-      title.textContent = label;
-      result.setAttribute(attribute, "");
-      result.textContent = "—";
-
-      wrapper.append(title, result);
-      grid.appendChild(wrapper);
-    }
-
-    addResult("Cantitate rămasă în secție", "data-ops-remaining");
-    addResult("Diferență față de plan", "data-ops-difference");
-
-    function calculate() {
-      const planned = Number(quantities[0].value || 0);
-      const prepared = Number(quantities[1].value || 0);
-      const sent = Number(quantities[2].value || 0);
-      const unit = select.value;
-
-      const remaining = prepared - sent;
-      const difference = prepared - planned;
-
-      const remainingBox = grid.querySelector("[data-ops-remaining]");
-      const differenceBox = grid.querySelector("[data-ops-difference]");
-
-      remainingBox.textContent = `${remaining.toLocaleString("ro-RO")} ${unit}`;
-
-      if (difference < 0) {
-        differenceBox.textContent =
-          `Lipsă ${Math.abs(difference).toLocaleString("ro-RO")} ${unit}`;
-        differenceBox.style.color = "#c43c43";
-      } else if (difference > 0) {
-        differenceBox.textContent =
-          `Surplus ${difference.toLocaleString("ro-RO")} ${unit}`;
-        differenceBox.style.color = "#16845b";
-      } else {
-        differenceBox.textContent = `Conform planului (${unit})`;
-        differenceBox.style.color = "#16845b";
-      }
-
-      remainingBox.style.color = remaining < 0 ? "#c43c43" : "#16845b";
-    }
-
-    [...quantities, select].forEach(field => {
-      field.addEventListener("input", calculate);
-      field.addEventListener("change", calculate);
-    });
-
-    calculate();
-  });
-})();
-
+// Initializare module noi
+['lossDate','freeDate','discountDate','opsDate'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=localDate()});
+lossRefreshProducts();lossRender();opsLoadDay();
+['lossProduct','lossProductType','lossQty','lossUnit','lossUnitCost','lossSaleValue'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',()=>{if(id==='lossProduct'||id==='lossProductType')lossProductChanged();else lossPreview()})});
+['lossQty','lossUnitCost','lossSaleValue'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',lossPreview)});
 </script>
 </body></html>
