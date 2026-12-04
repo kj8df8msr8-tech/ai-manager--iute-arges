@@ -97,7 +97,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div class="actions"><button type="submit" class="btn">Salvează și generează raportul</button><button type="reset" class="btn ghost">Resetează formularul</button></div>
 </form>
 <div id="reportResult" class="panel" style="display:none"></div>
-<div class="panel"><div class="page-head"><div><h3>Istoric rapoarte</h3><div class="muted">Rapoartele salvate în acest browser</div></div><strong id="reportCount">0 rapoarte</strong></div><div id="reportHistory"><p class="muted">Nu există încă rapoarte salvate.</p></div></div>
+<div class="panel"><div class="page-head"><div><h3>Istoric rapoarte</h3><div class="muted">Rapoartele salvate în acest browser</div></div><strong id="reportCount">0 rapoarte</strong></div><div id="reportHistory"><p class="muted">Nu există încă rapoarte salvate.</p></div><div id="reportDetail" class="panel" style="display:none;margin-top:16px"></div></div>
 </section>
 <section id="analytics" class="page">
 <div class="page-head"><div><h2>Analiză & comparații</h2><div class="muted">Compară două zile și urmărește evoluția indicatorilor.</div></div></div>
@@ -436,7 +436,19 @@ document.getElementById('dailyReportForm').addEventListener('submit',e=>{
 });
 function renderHistory(){
  const reports=getReports().sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('reportCount').textContent=reports.length+' rapoarte';
- document.getElementById('reportHistory').innerHTML=reports.length?`<div class="table-wrap"><table><thead><tr><th>Data</th><th>Vânzări</th><th>Bonuri</th><th>Food Cost</th><th>Labor Cost</th><th>Rezultat estimativ</th></tr></thead><tbody>${reports.map(r=>`<tr><td>${esc(r.date)}</td><td>${money(r.sales)}</td><td>${r.orders??'—'}</td><td>${fmtPct(r.foodPercent)}</td><td>${fmtPct(r.laborPercent)}</td><td>${money(r.operatingResult)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu există încă rapoarte salvate.</p>';
+ document.getElementById('reportHistory').innerHTML=reports.length?`<div class="table-wrap"><table><thead><tr><th>Data</th><th>Vânzări</th><th>Bonuri</th><th>Food Cost</th><th>Labor Cost</th><th>Rezultat estimativ</th><th>Raport complet</th></tr></thead><tbody>${reports.map(r=>`<tr><td>${esc(r.date)}</td><td>${money(r.sales)}</td><td>${r.orders??'—'}</td><td>${fmtPct(r.foodPercent)}</td><td>${fmtPct(r.laborPercent)}</td><td>${money(r.operatingResult)}</td><td><button type="button" class="btn ghost" onclick="showReportDetails('${esc(r.date)}')">DESCHIDE RAPORTUL COMPLET</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu există încă rapoarte salvate.</p>';
+}
+function showReportDetails(date){
+ const r=getReports().find(x=>x.date===date),box=document.getElementById('reportDetail');if(!r||!box)return;
+ const rows=(items,cols)=>items&&items.length?`<div class="table-wrap"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${items.map(item=>`<tr>${cols.map(c=>`<td>${c[1](item)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nu există detalii înregistrate pentru această categorie în raportul respectiv.</p>';
+ box.style.display='block';
+ box.innerHTML=`<div class="page-head"><div><h3>Raport zilnic complet · ${esc(r.date)}</h3><div class="muted">Datele salvate pentru această zi</div></div><button type="button" class="btn ghost" onclick="document.getElementById('reportDetail').style.display='none'">Închide detaliile</button></div>
+ <h4>Indicatori principali</h4><div class="grid"><div class="metric"><div class="label">Vânzări nete</div><div class="number">${money(r.sales)}</div></div><div class="metric"><div class="label">Număr bonuri</div><div class="number">${r.orders??'—'}</div></div><div class="metric"><div class="label">Bon mediu</div><div class="number">${money(r.averageCheck)}</div></div><div class="metric"><div class="label">Food Cost</div><div class="number">${fmtPct(r.foodPercent)}</div></div><div class="metric"><div class="label">Labor Cost</div><div class="number">${fmtPct(r.laborPercent)}</div></div><div class="metric"><div class="label">Prime Cost</div><div class="number">${fmtPct(r.primeCost)}</div></div><div class="metric"><div class="label">Cheltuieli</div><div class="number">${money(r.expenses)}</div></div><div class="metric"><div class="label">Pierderi</div><div class="number">${money(r.waste)}</div></div><div class="metric"><div class="label">Rezultat operațional estimativ</div><div class="number">${money(r.operatingResult)}</div></div></div>
+ <h4>Vânzări pe canale</h4>${rows(r.channels,[['Canal',x=>esc(x.name)],['Vânzări nete',x=>money(x.value)],['Pondere',x=>fmtPct(r.sales?x.value/r.sales*100:0)]])}
+ <h4>Detaliu TVA</h4>${rows(r.vatBreakdown,[['Cotă TVA',x=>fmtPct(x.rate)],['Încasări cu TVA',x=>money(x.gross)],['Vânzări fără TVA',x=>money(x.net)],['TVA colectată',x=>money(x.vat)]])}
+ <div class="grid"><div class="metric"><div class="label">Total încasări cu TVA</div><div class="number">${money(r.vatGrossTotal)}</div></div><div class="metric"><div class="label">TVA totală</div><div class="number">${money(r.vatTotal)}</div></div></div>
+ <h4>Observații</h4><p>${r.observations?esc(r.observations).replace(/\n/g,'<br>'):'Nu au fost adăugate observații.'}</p>`;
+ box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function loadCompareDates(){const reports=getReports().sort((a,b)=>b.date.localeCompare(a.date));['compareDate1','compareDate2'].forEach(id=>{const el=document.getElementById(id),old=el.value;el.innerHTML='<option value="">Alege data</option>'+reports.map(r=>`<option value="${esc(r.date)}">${esc(r.date)}</option>`).join('');if(reports.some(r=>r.date===old))el.value=old;});}
 function compareReports(){
